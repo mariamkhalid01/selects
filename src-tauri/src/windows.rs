@@ -6,10 +6,22 @@ fn fail(e: tauri::Error) -> Error {
     Error::Internal(format!("Couldn’t open the window: {e}"))
 }
 
+/// The size we'd like, reduced to what fits on the display between the menu bar and the Dock.
+fn fitting(app: &AppHandle, width: f64, height: f64) -> (f64, f64) {
+    match app.primary_monitor() {
+        Ok(Some(m)) => {
+            let area = m.work_area().size.to_logical::<f64>(m.scale_factor());
+            (width.min(area.width - 24.0), height.min(area.height - 40.0))
+        }
+        _ => (width, height),
+    }
+}
+
 pub fn create_main(app: &AppHandle, visible: bool) -> tauri::Result<()> {
+    let (w, h) = fitting(app, 1180.0, 760.0);
     let b = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
         .title("Selects")
-        .inner_size(1180.0, 760.0)
+        .inner_size(w, h)
         .min_inner_size(760.0, 480.0)
         .center()
         .visible(visible);
@@ -42,9 +54,10 @@ pub fn settings(app: &AppHandle) -> Result<()> {
         let _ = w.set_focus();
         return Ok(());
     }
+    let (w, h) = fitting(app, 640.0, 700.0);
     let b = WebviewWindowBuilder::new(app, "settings", WebviewUrl::App("index.html#/settings".into()))
         .title("Settings")
-        .inner_size(640.0, 560.0)
+        .inner_size(w, h)
         .resizable(false)
         .maximizable(false)
         .minimizable(false)
