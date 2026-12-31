@@ -329,6 +329,15 @@ impl App {
     /// share a group so the best one can be chosen.
     fn sweep_groups(&self) -> Result<Value> {
         struct Item { id: i64, created: i64, w: i64, h: i64, print: Option<Vec<u8>> }
+        // Shots taken a moment ago can only be compared once they've been read. That takes milliseconds
+        // each, so wait for it, but never long enough to notice on a big backlog.
+        let until = std::time::Instant::now() + std::time::Duration::from_millis(2500);
+        while std::time::Instant::now() < until {
+            let waiting: bool = self.db().query_row(
+                "SELECT EXISTS(SELECT 1 FROM shots WHERE state='inbox' AND thumb='pending' AND missing_since IS NULL)", [], |r| r.get(0))?;
+            if !waiting { break; }
+            std::thread::sleep(std::time::Duration::from_millis(25));
+        }
         let items: Vec<Item> = {
             let db = self.db();
             let mut st = db.prepare("SELECT id,created,width,height,fingerprint FROM shots s
