@@ -3,6 +3,12 @@
 use crate::error::{Error, Result};
 use std::path::{Path, PathBuf};
 
+/// The path with links followed. Everything in the library is stored this way, so a folder reached
+/// through a link isn't mistaken for a second one. A folder that doesn't exist yet is left as it is.
+pub fn real_path(p: &Path) -> PathBuf {
+    p.canonicalize().unwrap_or_else(|_| p.to_path_buf())
+}
+
 pub fn split_name(path: &Path) -> (String, String) {
     let stem = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
     let ext = path.extension().map(|s| s.to_string_lossy().to_lowercase()).unwrap_or_default();

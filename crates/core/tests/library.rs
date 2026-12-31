@@ -336,3 +336,24 @@ fn large_libraries_stay_fast() {
         assert!(ms < 600, "{q:?} took {ms} ms");
     }
 }
+
+/// A Desktop moved to another disk is a link. Reaching it by either path must give one entry.
+#[cfg(unix)]
+#[test]
+fn a_linked_folder_does_not_list_captures_twice() {
+    let d = tempfile::tempdir().unwrap();
+    let root = d.path().canonicalize().unwrap();
+    for f in ["real", "other"] { std::fs::create_dir(root.join(f)).unwrap(); }
+    std::os::unix::fs::symlink(root.join("real"), root.join("shots")).unwrap();
+    std::os::unix::fs::symlink(root.join("other"), root.join("link")).unwrap();
+    let (app, _os) = open(&root);
+    for f in ["shots", "other"] { app.call("add_folder", json!({"path": root.join(f), "onlyShots": false})).unwrap(); }
+    png(&root.join("temp.png"), 40, 30, 1);
+    let id = app.finish_capture(&root.join("temp.png"), Some("Maps".into())).unwrap();
+    let count = || app.call("query", json!({"view": {"kind":"all"}, "q": "", "sort": "name"})).unwrap()["ids"].as_array().unwrap().len();
+    app.scan_all().unwrap();
+    assert_eq!(count(), 1);
+    app.call("move", json!({"ids": [id], "dir": root.join("link")})).unwrap();
+    app.scan_all().unwrap();
+    assert_eq!(count(), 1);
+}
