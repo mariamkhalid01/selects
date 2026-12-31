@@ -45,4 +45,4 @@ On a Mac, `cargo test -p selects` also tests the Trash, clipboard and text recog
 
 ## Releasing
 
-Set the version in `package.json` and the website, describe it in `CHANGELOG.md`, then push a tag such as `v0.1.0`. The release workflow builds both DMGs, checks them and publishes them with checksums.
+Set the version in `package.json` and the website, describe it in `CHANGELOG.md`, push, and run the Release workflow from the Actions tab. It builds both DMGs, checks them and publishes them with checksums.

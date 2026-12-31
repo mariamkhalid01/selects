@@ -1,7 +1,13 @@
 name: Release
-# Push a tag such as v0.1.0. Both DMGs are built, checked and published with their checksums.
+# To publish: Actions, Release, Run workflow. It builds and checks both DMGs, then creates the release
+# for the version in package.json, with checksums. Pushing a tag such as v0.1.0 does the same.
+# Changing this file on main builds and checks the DMGs without publishing anything.
 on:
-  push: { tags: ["v*"] }
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+    branches: [main]
+    paths: [".github/workflows/release.yml"]
 permissions: { contents: write }
 jobs:
   build:
@@ -17,6 +23,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: rustup target add ${{ matrix.target }}
       - name: The tag matches the version
+        if: github.ref_type == 'tag'
         run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
       - run: npm ci
       - name: Build
@@ -38,6 +45,7 @@ jobs:
         with: { name: "${{ matrix.name }}", path: out }
   publish:
     needs: build
+    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -47,8 +55,8 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           (cd out && sha256sum *.dmg > SHA256SUMS.txt)
-          V="${GITHUB_REF_NAME#v}"
+          V="$(node -p 'require("./package.json").version')"
           { awk -v v="$V" '$0 ~ "^## " v {on=1; next} /^## / {on=0} on' CHANGELOG.md
             printf '\n### Which file?\n\nApple M1 or later: `Selects-Apple-silicon.dmg`. Older Macs with an Intel processor: `Selects-Intel.dmg`. See [how to install](https://github.com/%s/blob/main/docs/INSTALL.md), including the warning macOS shows the first time.\n\n### SHA-256\n\n```\n' "$GITHUB_REPOSITORY"
             cat out/SHA256SUMS.txt; echo '```'; } > notes.md
-          gh release create "$GITHUB_REF_NAME" out/* --title "Selects $V" --notes-file notes.md
+          gh release create "v$V" out/* --target "$GITHUB_SHA" --title "Selects $V" --notes-file notes.md
