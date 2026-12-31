@@ -1,0 +1,69 @@
+/* Neutral surfaces so screenshots carry the colour; one grease-pencil red for the things you chose.
+   light-dark() follows the window's appearance, which the app sets natively. */
+:root {
+  color-scheme: light dark;
+  --text: light-dark(#1d1e21, #ececee);
+  --text-2: light-dark(#5f626a, #a4a7af);
+  --text-3: light-dark(#74777f, #868a93);
+  --surface: light-dark(#ffffff, #232428);
+  --raised: light-dark(#ffffff, #313339);
+  --sunken: light-dark(#f1f2f4, #1c1d20);
+  --side: light-dark(#e9eaed, #2a2b30);
+  --line: light-dark(rgb(0 0 0 / .1), rgb(255 255 255 / .09));
+  --hover: light-dark(rgb(0 0 0 / .05), rgb(255 255 255 / .06));
+  --press: light-dark(rgb(0 0 0 / .09), rgb(255 255 255 / .11));
+  --control: light-dark(#ffffff, #3b3d44);
+  --field: light-dark(rgb(0 0 0 / .05), rgb(0 0 0 / .22));
+  --mark: light-dark(#e2431f, #ff6a45);
+  --mark-fill: light-dark(#d93d1a, #e24a26);
+  --mark-soft: light-dark(rgb(226 67 31 / .1), rgb(255 106 69 / .16));
+  --star: light-dark(#b87800, #f5c04a);
+  --ok: light-dark(#23814a, #6cce93);
+
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --r-s: 5px;   /* controls inside controls */
+  --r-m: 7px;   /* buttons, fields, sidebar rows */
+  --r-l: 12px;  /* sheets, floating bars */
+  --shadow-pop: 0 0 0 .5px light-dark(rgb(0 0 0 / .14), rgb(0 0 0 / .6)), 0 10px 34px rgb(0 0 0 / .26), 0 2px 6px rgb(0 0 0 / .12);
+  --shadow-frame: 0 0 0 .5px light-dark(rgb(0 0 0 / .16), rgb(255 255 255 / .1)), 0 1px 3px light-dark(rgb(0 0 0 / .12), rgb(0 0 0 / .4));
+}
+* { box-sizing: border-box; margin: 0; }
+html, body, #root { height: 100%; }
+body { font: 13px/1.4 var(--font); color: var(--text); background: var(--surface); overflow: hidden; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; cursor: default; }
+.in-app body[data-window=main], .in-app body[data-window=hud] { background: transparent; }
+h1, h2, h3, strong { font-weight: 600; }
+button, input, select { font: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0; cursor: default; }
+ul, ol { list-style: none; padding: 0; }
+:focus { outline: none; }
+:focus-visible { outline: 2.5px solid color-mix(in srgb, var(--mark) 65%, transparent); outline-offset: 1px; }
+.icon { flex: none; display: block; }
+
+/* Controls */
+button.primary, .empty button, .sheet .buttons button, .settings button:not(.link, [role=tab], .recorder), .choice button, .banner button, .fatal button {
+  height: 26px; padding: 0 12px; border-radius: var(--r-m); background: var(--control); box-shadow: 0 0 0 .5px var(--line), 0 1px 1.5px rgb(0 0 0 / .1); white-space: nowrap;
+}
+button.primary, .sheet .buttons button.primary, .fatal button.primary, .settings button.primary { background: var(--mark-fill); color: #fff; font-weight: 550; box-shadow: 0 1px 1.5px rgb(0 0 0 / .18); }
+button:active:not(:disabled) { filter: brightness(.93); }
+button:disabled { opacity: .4; }
+button.big { height: 34px; padding: 0 20px; font-size: 14px; }
+.ghost { display: grid; place-items: center; width: 22px; height: 22px; border-radius: var(--r-s); color: var(--text-2); }
+.ghost:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+.link { color: var(--mark); }
+.link:hover { text-decoration: underline; text-underline-offset: 2px; }
+.tool { display: grid; place-items: center; width: 30px; height: 28px; border-radius: var(--r-m); color: var(--text-2); flex: none; }
+.tool:hover { background: var(--hover); color: var(--text); }
+.tool:active { background: var(--press); }
+.tool.lit { color: var(--star); }
+kbd { font: 500 11.5px/1 var(--font); }
+input:not([type=checkbox], [type=range]), select { height: 28px; padding: 0 9px; border: 0; border-radius: var(--r-m); background: var(--field); box-shadow: inset 0 0 0 .5px var(--line); user-select: text; -webkit-user-select: text; }
+select { appearance: none; -webkit-appearance: none; padding-right: 24px; background: var(--control) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' fill='none' stroke='%23888' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 5 3-3 3 3M2 9l3 3 3-3'/%3E%3C/svg%3E") no-repeat right 8px center; box-shadow: 0 0 0 .5px var(--line), 0 1px 1.5px rgb(0 0 0 / .1); }
+input::placeholder { color: var(--text-3); }
+input[type=checkbox]:not(.switch), input[type=range] { accent-color: var(--mark-fill); }
+.switch { appearance: none; -webkit-appearance: none; flex: none; width: 34px; height: 20px; border-radius: 10px; background: light-dark(#c9cbd0, #55585f); position: relative; transition: background .16s; }
+.switch::after { content: ""; position: absolute; inset: 2px auto 2px 2px; width: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .3); transition: transform .18s var(--ease); }
+.switch:checked { background: var(--mark-fill); }
+.switch:checked::after { transform: translateX(14px); }
+.switch:disabled { opacity: .45; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
