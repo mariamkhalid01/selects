@@ -9,11 +9,11 @@ say() { echo "$@" | tee -a "$LOG"; }
 call() { curl -s http://127.0.0.1:1421 -d "$1"; }
 cargo build -q -p selects-devserver
 swiftc -o "$LIB/window-id" scripts/window-id.swift
+swiftc -o "$LIB/big-screen" scripts/big-screen.swift && "$LIB/big-screen" | tee -a "$LOG"; sleep 2
 target/debug/selects-devserver "$LIB/lib" "$LIB/shots" & ENGINE=$!; sleep 2
 call "{\"cmd\":\"add_folder\",\"args\":{\"path\":\"$LIB/shots\",\"onlyShots\":true}}" > /dev/null
 node demo/seed.mjs .dev/images
-SETTINGS="$(call '{"cmd":"bootstrap","args":{}}' | node -pe 'JSON.stringify(JSON.parse(require("fs").readFileSync(0)).ok.settings)')"
-prefer() { call "{\"cmd\":\"save_settings\",\"args\":$(node -pe "JSON.stringify({...$SETTINGS, onboarded: true, appearance: '$1'})")}" > /dev/null; }
+prefer() { node scripts/prefer.mjs "$1"; }
 keys() { osascript -e "tell application \"System Events\" to $1" 2>&1 | tee -a "$LOG"; }
 win() { local id; id="$("$LIB/window-id" Selects "${2:-}")"; say "$1: window ${id:-none}"; [ -n "$id" ] && screencapture -x -o -l "$id" "$OUT/$1.png"; }
 for LOOK in light dark; do
@@ -30,13 +30,13 @@ for LOOK in light dark; do
     keys 'key code 53'; keys 'key code 53'
     keys 'keystroke "s" using {command down, shift down}'; sleep 2; win sweep
     keys 'keystroke "k"'; sleep 0.25; win sweep-keep; sleep 1; keys 'key code 53'
-    keys 'keystroke "," using command down'; sleep 2; screencapture -x "$OUT/settings-screen.png"; keys 'keystroke "w" using command down'
+    keys 'keystroke "," using command down'; sleep 2; win settings Settings; screencapture -x "$OUT/settings-screen.png"; keys 'keystroke "w" using command down'
     say "Clipboard before: $(osascript -e 'clipboard info' | cut -c1-90)"; printf before | pbcopy
     cp src-tauri/fixtures/chat.png "$LIB/shots/Screenshot now.png"; sleep 2; screencapture -x "$OUT/panel-screen.png"
     say "Clipboard after a new screenshot file: $(osascript -e 'clipboard info' | cut -c1-90)"
-    printf before | pbcopy; N=$(ls "$LIB/shots" | wc -l)
+    printf before | pbcopy; N=$(ls ~/Desktop | wc -l)
     keys 'key code 20 using {command down, option down}'; sleep 5; screencapture -x "$OUT/capture-screen.png"
-    say "After the capture shortcut: files $N -> $(ls "$LIB/shots" | wc -l), clipboard: $(osascript -e 'clipboard info' | cut -c1-90)"
+    say "After the capture shortcut: files $N -> $(ls ~/Desktop | wc -l), clipboard: $(osascript -e 'clipboard info' | cut -c1-90)"
   fi
   kill $PID; wait $PID 2>/dev/null
   target/debug/selects-devserver "$LIB/lib" "$LIB/shots" & ENGINE=$!; sleep 2

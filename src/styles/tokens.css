@@ -60,7 +60,10 @@ kbd { font: 500 11.5px/1 var(--font); }
 input:not([type=checkbox], [type=range]), select { height: 28px; padding: 0 9px; border: 0; border-radius: var(--r-m); background: var(--field); box-shadow: inset 0 0 0 .5px var(--line); user-select: text; -webkit-user-select: text; }
 select { appearance: none; -webkit-appearance: none; padding-right: 24px; background: var(--control) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' fill='none' stroke='%23888' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 5 3-3 3 3M2 9l3 3 3-3'/%3E%3C/svg%3E") no-repeat right 8px center; box-shadow: 0 0 0 .5px var(--line), 0 1px 1.5px rgb(0 0 0 / .1); }
 input::placeholder { color: var(--text-3); }
-input[type=checkbox]:not(.switch), input[type=range] { accent-color: var(--mark-fill); }
+input[type=checkbox]:not(.switch) { accent-color: var(--mark-fill); }
+/* WebKit on the Mac ignores accent-color on sliders. */
+input[type=range] { appearance: none; -webkit-appearance: none; height: 20px; background: linear-gradient(light-dark(#c9cbd0, #55585f) 0 0) center / 100% 4px no-repeat; border-radius: 2px; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 .5px rgb(0 0 0 / .2), 0 1px 3px rgb(0 0 0 / .35); }
 .switch { appearance: none; -webkit-appearance: none; flex: none; width: 34px; height: 20px; border-radius: 10px; background: light-dark(#c9cbd0, #55585f); position: relative; transition: background .16s; }
 .switch::after { content: ""; position: absolute; inset: 2px auto 2px 2px; width: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .3); transition: transform .18s var(--ease); }
 .switch:checked { background: var(--mark-fill); }
