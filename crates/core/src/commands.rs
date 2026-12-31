@@ -414,13 +414,14 @@ impl App {
 
     fn move_to(&self, ids: &[i64], dir: &Path) -> Result<Value> {
         if !dir.is_dir() { return Err(Error::NotFound("That folder doesn’t exist any more.".into())); }
+        let dir = &ops::real_path(dir);
         let _hold = self.scan_lock.lock().unwrap();
         let mut done = vec![];
         let mut failed = None;
         for id in ids {
             let step = || -> Result<Option<PathBuf>> {
                 let old = self.path_of(*id)?;
-                if old.parent() == Some(dir) { return Ok(None); }
+                if old.parent() == Some(dir.as_path()) { return Ok(None); }
                 let new = ops::free_name(dir, &old);
                 ops::move_file(&old, &new)?;
                 self.set_path(*id, &new)?;
@@ -524,6 +525,7 @@ impl App {
     fn import(&self, paths: &[String]) -> Result<Value> {
         let dir = self.save_dir();
         std::fs::create_dir_all(&dir).map_err(|e| Error::io(&e, &dir))?;
+        let dir = ops::real_path(&dir);
         let _hold = self.scan_lock.lock().unwrap();
         let (mut added, mut skipped, mut unsupported) = (vec![], 0, 0);
         for p in paths {
@@ -579,6 +581,7 @@ impl App {
     pub fn finish_capture(&self, temp: &Path, app: Option<String>) -> Result<i64> {
         let dir = self.save_dir();
         std::fs::create_dir_all(&dir).map_err(|e| Error::io(&e, &dir))?;
+        let dir = ops::real_path(&dir);
         let id = {
             let _hold = self.scan_lock.lock().unwrap();
             let stamp = Local::now().format("Screenshot %Y-%m-%d at %H.%M.%S.png").to_string();

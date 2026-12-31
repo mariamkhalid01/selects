@@ -43,5 +43,5 @@ for LOOK in light dark; do
 done
 kill $ENGINE
 if [ -n "$DMG" ]; then open "$DMG"; sleep 6; screencapture -x "$OUT/dmg-screen.png"; fi
-say "Screen: $(system_profiler SPDisplaysDataType | grep -i resolution)"
+say "Entries in the library, and how many files are listed more than once: $(sqlite3 "$LIB/lib/data/library.db" "SELECT count(*), count(*)-count(DISTINCT name) FROM shots")"
 ls -la "$OUT"

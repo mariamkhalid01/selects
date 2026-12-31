@@ -135,7 +135,8 @@ impl App {
     }
 
     pub fn save_dir(&self) -> PathBuf {
-        self.settings().save_dir.map(PathBuf::from).unwrap_or_else(|| self.platform.system_screenshot_dir())
+        let dir = self.settings().save_dir.map(PathBuf::from).unwrap_or_else(|| self.platform.system_screenshot_dir());
+        ops::real_path(&dir)
     }
 
     pub fn stop(&self) {
