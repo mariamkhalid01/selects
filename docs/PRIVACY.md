@@ -1,0 +1,8 @@
+# Privacy
+
+Selects makes no network requests: no accounts, analytics, crash reports or automatic update checks. Links you click open in your browser.
+
+- **It reads** images in the folders you choose to watch.
+- **It stores** file names, dates, sizes, tags, collections and recognized text in a database in `~/Library/Application Support/app.selects.mac`, and small previews in `~/Library/Caches/app.selects.mac`. Selects doesn’t encrypt these.
+- **Text recognition** runs on your Mac, using Apple’s Vision framework. You can turn it off.
+- **The clipboard** gets each new screenshot, so other apps can read it, and Universal Clipboard may share it with your other Apple devices. You can turn this off.

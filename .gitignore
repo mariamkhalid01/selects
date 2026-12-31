@@ -1,0 +1,9 @@
+/target
+node_modules
+dist
+.DS_Store
+*.log
+/.dev
+/src-tauri/gen
+test-results
+smoke

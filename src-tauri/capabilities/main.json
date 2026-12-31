@@ -1,0 +1,19 @@
+{
+  "identifier": "main",
+  "description": "What Selects' own windows may do. Everything else goes through the `call` command.",
+  "windows": ["main", "settings", "hud", "pin-*"],
+  "permissions": [
+    "core:event:default",
+    "core:menu:default",
+    "core:window:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-internal-toggle-maximize",
+    "core:window:allow-close",
+    "core:window:allow-hide",
+    "core:window:allow-set-focus",
+    "core:webview:default",
+    "dialog:allow-open",
+    "drag:default"
+  ]
+}
