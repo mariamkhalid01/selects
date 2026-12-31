@@ -7,7 +7,7 @@ import { screens } from "./screens.mjs";
 const [dir, engine = "http://127.0.0.1:1421"] = process.argv.slice(2);
 mkdirSync(dir, { recursive: true });
 if (!screens.every((_, i) => existsSync(join(dir, `${i}.png`)))) {
-  const { chromium } = createRequire(import.meta.url)("playwright");
+  const { chromium } = createRequire(import.meta.url)("@playwright/test");
   const b = await chromium.launch();
   await Promise.all(screens.map(async (s, i) => {
     const p = await b.newPage({ viewport: { width: s.w, height: s.h }, deviceScaleFactor: 2 });
