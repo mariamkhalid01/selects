@@ -164,7 +164,7 @@ sequenceDiagram
 ```
 
 - **Housekeeping** runs once per launch. It forgets entries whose file has been missing or in the Trash for 30 days, clears previews and text that should be gone, asks for new thumbnails if the cache folder was emptied, and writes a backup if the last one is over a day old. Because it only runs at launch, an app left running for weeks makes no new backup in that time.
-- **Closing the main window hides it.** Selects stays in the menu bar for the next capture. Clicking the Dock icon brings the window back. Quit ends the process.
+- **Closing the main window hides it.** Selects stays in the menu bar for the next capture. Clicking the Dock icon brings the window back. With **Menu bar only** on, the window is removed instead and the Dock icon goes too (`leave_dock_when_closed` in `windows.rs`). After a hidden start, the library window isn’t made until someone opens it. Quit ends the process.
 - **On exit**, `App::stop` tells the indexer to finish. Unfinished work is marked in the database, so it continues next time.
 - **`SELECTS_HOME`** replaces both the data and cache folders. Scripts use it to stay away from a real library.
 

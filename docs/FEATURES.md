@@ -1,6 +1,6 @@
 # Features
 
-Every feature, 45 in all, one at a time. This describes version 0.1.1. Anything not listed here doesn’t exist yet; ideas are in [ROADMAP.md](ROADMAP.md).
+Every feature, 46 in all, one at a time. This describes `main`; the [changelog](../CHANGELOG.md) lists what isn’t in a published version yet. Anything not listed here doesn’t exist yet; ideas are in [ROADMAP.md](ROADMAP.md).
 
 Paths without a folder are in `crates/core/src/` for `commands.rs`, `scan.rs`, `watch.rs`, `indexer.rs`, `images.rs`, `query.rs`, `ops.rs`, `undo.rs`, `forget.rs` and `db.rs`; in `src-tauri/src/` for `capture.rs`, `native.rs`, `menu.rs`, `shortcuts.rs`, `windows.rs` and `main.rs`; and in `src/` for TypeScript.
 
@@ -51,6 +51,7 @@ Paths without a folder are in `crates/core/src/` for `commands.rs`, `scan.rs`, `
 - [The app itself](#the-app-itself)
   - [First launch](#first-launch)
   - [Menu bar icon and menus](#menu-bar-icon-and-menus)
+  - [Menu bar only](#menu-bar-only)
   - [System-wide shortcuts](#system-wide-shortcuts)
   - [Open at login](#open-at-login)
   - [Appearance](#appearance)
@@ -125,7 +126,7 @@ All captures run Apple’s own `/usr/sbin/screencapture`. Only one can run at a 
 | **Source** | `shoot` in `capture.rs`; `recognize_text` in `native.rs` |
 | **macOS APIs and libraries** | `screencapture`, Vision |
 | **Permission** | Screen recording |
-| **Limits** | The “Copied 12 words” message only appears in the library window. Used from another app with that window hidden, **success gives no sign**. Failures do show in the capture panel. Works even when reading text in screenshots is turned off. |
+| **Limits** | The capture panel says how many words were copied. Works even when reading text in screenshots is turned off. |
 
 ### Copy new screenshots automatically
 
@@ -577,7 +578,20 @@ All captures run Apple’s own `/usr/sbin/screencapture`. Only one can run at a 
 | **Source** | `src-tauri/src/menu.rs` |
 | **macOS APIs and libraries** | Tauri menu and tray |
 | **Permission** | None |
-| **Limits** | The icon can’t be hidden. The Dock icon stays too. |
+| **Limits** | The icon can’t be hidden. |
+
+### Menu bar only
+
+| | |
+| --- | --- |
+| **What it does** | Keeps Selects out of the Dock and ⌘Tab while the library and Settings are closed. |
+| **Why it exists** | The app has to run for shortcuts to work, but it doesn’t have to take up room. |
+| **How to use it** | Settings, General. Off by default. Open the library from the menu bar icon, or by opening the app again. |
+| **What happens inside** | `leave_dock_when_closed` switches the app to an accessory about a second after the last window closes, and removes the library window to free memory. `in_dock` switches back before a window opens. |
+| **Source** | `src-tauri/src/windows.rs`, `main.rs` |
+| **macOS APIs and libraries** | `NSApplication` activation policy, through Tauri |
+| **Permission** | None |
+| **Limits** | The Dock icon is there while a window is open, because macOS only shows an app’s menus then. The library opens in its starting view each time. If a crowded menu bar hides the icon, open Selects from Applications. |
 
 ### System-wide shortcuts
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- New setting, Menu bar only: Selects stays out of the Dock while its windows are closed, and uses less memory.
+- Copying text from the screen now says so in the capture panel, where you see it from any app.
+
 ## 0.1.1
 
 - Sweep only moves look-alikes to the Trash that it showed you. Groups are at most nine, and larger ones are easier to see.

@@ -13,6 +13,8 @@ pub struct Settings {
     pub copy_file_too: bool,
     pub capture_sound: bool,
     pub appearance: Appearance,
+    /// Stay out of the Dock while no window is open.
+    pub menu_bar_only: bool,
     pub thumb_size: u32,
     pub show_names: bool,
     pub read_text: bool,
@@ -52,6 +54,7 @@ impl Default for Settings {
             copy_file_too: false,
             capture_sound: true,
             appearance: Appearance::System,
+            menu_bar_only: false,
             thumb_size: 200,
             show_names: true,
             read_text: true,

@@ -11,6 +11,11 @@ use tauri::{AppHandle, Emitter, Manager};
 
 static BUSY: AtomicBool = AtomicBool::new(false);
 
+/// Whether a capture is under way.
+pub fn busy() -> bool {
+    BUSY.load(Ordering::SeqCst)
+}
+
 struct Release;
 impl Drop for Release {
     fn drop(&mut self) {
@@ -46,14 +51,14 @@ pub fn run(app: &AppHandle, mode: &str, from_window: bool) -> Result<()> {
         let _ = main.as_ref().unwrap().hide();
         std::thread::sleep(Duration::from_millis(280));
     }
-    let result = shoot(&lib, mode, source);
+    let result = shoot(app, &lib, mode, source);
     if stepped_aside {
         windows::show_main(app);
     }
     result
 }
 
-fn shoot(lib: &Lib, mode: &str, source: Option<String>) -> Result<()> {
+fn shoot(app: &AppHandle, lib: &Lib, mode: &str, source: Option<String>) -> Result<()> {
     let dir = std::env::temp_dir().join(format!("selects-{}", std::process::id()));
     std::fs::create_dir_all(&dir).map_err(|e| Error::io(&e, &dir))?;
     let file = |n: usize| dir.join(format!("capture-{n}.png"));
@@ -101,10 +106,8 @@ fn shoot(lib: &Lib, mode: &str, source: Option<String>) -> Result<()> {
         }
         lib.platform.copy_text(text.trim())?;
         let n = text.split_whitespace().count();
-        lib.emit(Event::Notice {
-            message: format!("Copied {n} {}", if n == 1 { "word" } else { "words" }),
-            undo: false,
-        });
+        // Most often used from another app, where a message in the library would go unseen.
+        windows::hud_message(app, &format!("Copied {n} {}", if n == 1 { "word" } else { "words" }));
         return Ok(());
     }
     for f in &taken {

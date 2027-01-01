@@ -84,6 +84,9 @@ function General({ s, save }: Props) {
       <Row title="Open at login" note="Selects waits in the menu bar.">
         <Switch on={system.launchAtLogin} disabled={!inApp} set={(on) => void call("launch_at_login", { on }).then(loadSystem, fail)} />
       </Row>
+      <Row title="Menu bar only" note="Keeps Selects out of the Dock while its windows are closed. Open it from the menu bar icon.">
+        <Switch on={s.menuBarOnly} disabled={!system.macos} set={(menuBarOnly) => save({ menuBarOnly })} />
+      </Row>
       <hr />
       <Row title="Copy new screenshots" note="Every capture goes straight to your clipboard. This replaces whatever you copied before.">
         <Switch on={s.autoCopy} set={(autoCopy) => save({ autoCopy })} />

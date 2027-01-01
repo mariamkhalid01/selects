@@ -96,6 +96,7 @@ Packaging, signing and publishing are in [MACOS_DISTRIBUTION.md](MACOS_DISTRIBUT
 | `cargo test -p selects-core` | 31 tests of the engine on real temporary folders, including damage, moved files, interrupted work and 20,000 entries | |
 | `npm run test:e2e` | 16 tests of the interface with the real engine | Chromium |
 | `cargo test -p selects` | 4 tests of the Trash, clipboard and text recognition. **Replaces your clipboard.** | A Mac |
+| `scripts/mac-menubar.sh path/to/Selects.app` | Menu bar only: Dock icon, windows and capturing. Types keys and **replaces your clipboard.** | A Mac |
 | `scripts/mac-smoke.sh path/to/Selects.app` | Launches a build, checks that a new file is found, previewed and read | A Mac |
 
 `npm run test:e2e` builds the interface and the development server first, then gives each test its own server and library.

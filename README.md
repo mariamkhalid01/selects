@@ -71,7 +71,7 @@ You need **macOS 13 or later**, on Apple silicon or Intel.
 4. Press ⌘F and type a word you remember seeing in a screenshot.
 5. When the Inbox fills up, press ⇧⌘S. K keeps, X goes to the Trash, ⌘Z goes back.
 
-Closing the window leaves Selects in the menu bar, ready for the next capture.
+Closing the window leaves Selects in the menu bar, ready for the next capture. To keep it out of the Dock as well, turn on **Menu bar only** in Settings, General. Selects has to be running for its shortcuts to work, so turn on **Open at login** too if you don’t want to think about it.
 
 ### Shortcuts
 

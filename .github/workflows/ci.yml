@@ -35,6 +35,8 @@ jobs:
       - run: npx tauri build --bundles app
       - name: Launch the app and photograph it
         run: scripts/mac-smoke.sh target/release/bundle/macos/Selects.app
+      - name: Menu bar only
+        run: scripts/mac-menubar.sh target/release/bundle/macos/Selects.app
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: mac-screenshots, path: smoke, if-no-files-found: ignore }

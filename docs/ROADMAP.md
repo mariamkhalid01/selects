@@ -23,7 +23,6 @@ Details are in the [audit](IMPLEMENTATION_AUDIT.md).
 | | Value | Effort | Risk | Depends on |
 | --- | --- | --- | --- | --- |
 | **Try everything on real Macs**, following the [list](IMPLEMENTATION_AUDIT.md#needs-testing-on-a-real-mac) | High | Medium | Low | Several Macs, macOS 13 to the newest |
-| **Confirm copied text in the capture panel** | Medium | Small | Low | |
 | **Explain a failed start** instead of closing | Medium | Small | Low | |
 | **Explain screen recording on first launch** | High | Small | Low | |
 | **Steps for changing the database** before anything needs them | High later | Small | Medium: it touches people’s libraries | |

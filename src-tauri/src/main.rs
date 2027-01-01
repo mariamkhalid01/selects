@@ -49,7 +49,10 @@ fn dispatch(app: &tauri::AppHandle, cmd: &str, args: Value) -> selects_core::Res
         }
         "paste_next" => capture::paste_next(app).map(|_| Value::Null),
         "pin" => windows::pin(app, &lib, id()?).map(|_| Value::Null),
-        "show_settings" => windows::settings(app).map(|_| Value::Null),
+        "show_settings" => {
+            windows::settings(app);
+            Ok(Value::Null)
+        }
         "show_main" => {
             windows::show_main(app);
             Ok(Value::Null)
@@ -174,7 +177,11 @@ fn main() {
             app.manage(shortcuts::State::default());
             apply_appearance(&handle, lib.settings().appearance);
             menu::install(&handle)?;
-            windows::create_main(&handle, !std::env::args().any(|a| a == "--hidden"))?;
+            if std::env::args().any(|a| a == "--hidden") {
+                windows::leave_dock_when_closed(&handle);
+            } else {
+                windows::show_main(&handle);
+            }
             shortcuts::apply(&handle, &lib);
 
             lib.start_indexer();
@@ -191,11 +198,17 @@ fn main() {
         })
         .on_window_event(|w, e| {
             // Closing the window leaves Selects in the menu bar, ready for the next capture.
-            if let WindowEvent::CloseRequested { api, .. } = e {
-                if w.label() == "main" {
-                    api.prevent_close();
-                    let _ = w.hide();
+            match e {
+                WindowEvent::CloseRequested { api, .. } if w.label() == "main" => {
+                    if !w.state::<Lib>().settings().menu_bar_only {
+                        api.prevent_close();
+                        let _ = w.hide();
+                    }
                 }
+                WindowEvent::Destroyed if matches!(w.label(), "main" | "settings") => {
+                    windows::leave_dock_when_closed(w.app_handle());
+                }
+                _ => {}
             }
         })
         .build(tauri::generate_context!())

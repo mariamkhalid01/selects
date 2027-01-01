@@ -48,6 +48,7 @@ export interface Settings {
   copyFileToo: boolean;
   captureSound: boolean;
   appearance: "system" | "light" | "dark";
+  menuBarOnly: boolean;
   thumbSize: number;
   showNames: boolean;
   readText: boolean;

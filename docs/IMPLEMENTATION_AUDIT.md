@@ -30,7 +30,7 @@ Two things had to be fixed before inviting more people: Sweep could trash pictur
 | 2, fixed | **Thumbnails of deleted screenshots stay** until Rebuild is pressed | High, privacy | Reproduced, for the Trash and for a folder no longer watched | No code removed them. Now `forget.rs` does, and clears old ones at launch. |
 | 3, fixed | **Recognized text stays** and can still be searched after reading is turned off | Medium, privacy | Reproduced | `save_settings` only affected new images. Now `forget_text` clears it, in the backup too. |
 | 4 | **The app closes without explanation** if its library can’t be opened for a reason other than damage, for example one from a newer version | Medium | Read | `expect("start Selects")` in `main.rs` |
-| 5 | **Copied text isn’t confirmed** when the library window is hidden, which is when that shortcut is used | Medium | Read | `capture.rs` emits `Notice`; `Hud.tsx` doesn’t listen for it |
+| 5, fixed after 0.1.1 | **Copied text isn’t confirmed** when the library window is hidden, which is when that shortcut is used | Medium | Read | `capture.rs` emits `Notice`; `Hud.tsx` doesn’t listen for it. Now the panel shows it. |
 | 6 | **The daily backup happens only at launch.** The 30-day clean-up too. | Medium | Read | `housekeeping` is called once, in `App::open` |
 | 7 | **If copying a new capture fails**, the picture is filed but the library isn’t told to refresh, and its thumbnail waits up to five seconds | Low | Read | `copy?` before `kick` in `finish_capture` |
 | 8 | **If a capture can’t be saved**, it stays in the temporary folder and only an error is shown. The picture isn’t copied either. | Medium | Read | `finish_capture` moves before it copies |
@@ -123,7 +123,7 @@ Nothing prevents it; Selects is public. This is what limits it.
 1. Check on a Mac that updating from 0.1.0 clears the old traces.
 2. Add database migrations, before any new feature needs them.
 3. Work through the Mac tests, starting with updates and permissions.
-4. Explain a failed start, confirm copied text, keep a capture that can’t be saved (4, 5, 8).
+4. Explain a failed start, keep a capture that can’t be saved (4 and 8).
 5. Add `SECURITY.md` and private reporting.
 6. Decide about the Apple Developer Program, based on how many people use it.
 7. Then new features: smart names first.

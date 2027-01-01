@@ -128,7 +128,7 @@ fn handle(app: &AppHandle, id: &str) {
                 shortcuts::perform(&app, &id)
             });
         }
-        "settings" => { let _ = windows::settings(app); }
+        "settings" => windows::settings(app),
         "showMain" => windows::show_main(app),
         "updates" => { let _ = crate::native::open_url(&format!("{}/releases/latest", crate::REPO)); }
         "quit" => app.exit(0),
