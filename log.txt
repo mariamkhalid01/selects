@@ -1,0 +1,47 @@
+Modes: 800x600@1x 960x540@1x 1024x576@1x 1024x768@1x 1280x720@1x 1280x960@1x 1344x756@1x 1344x1008@1x 1600x900@1x 1600x1200@1x 1920x1080@1x 640x480@1x
+Set: 1920 1080 0
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+library-light: window 27
+search-light: window 27
+sweep: window 27
+sweep-keep: window 27
+settings: window 37
+Clipboard before: 
+Clipboard after a new screenshot file: «class PNGf», 60829, «class 8BPS», 123003, GIF picture, 23797, «class jp2 », 65031, JPEG p
+After the capture shortcut: files        0 ->        1, clipboard: «class PNGf», 202372, «class 8BPS», 827684, GIF picture, 68451, «class jp2 », 161047, JPEG
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+library-dark: window 41
+search-dark: window 41
+ok    started hidden: UIElement
+ok    windows: 0
+      57 MB in 4 processes
+ok    opened: Foreground
+ok    windows: 1
+ok    in front: Selects
+      134 MB in 5 processes
+ok    closed: UIElement
+ok    windows: 0
+      86 MB in 4 processes, in front: Finder
+ok    captured while closed: 1
+ok    after capturing: UIElement
+ok    opened again: Foreground
+ok    windows: 1
+ok    with Settings: 2
+ok    Settings closed, library open: Foreground
+ok    windows: 1
+ok    closed and opened quickly: Foreground
+ok    windows: 1
+ok    setting off: Foreground
+ok    setting off, closed: Foreground
+      183 MB in 6 processes
+ok    windows after reopening: 1
+ok    setting off, started hidden: Foreground
+ok    windows: 0
+ok    windows after opening: 1
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+first process: 7534
+no button called Privacy
+no button called Reset and restart
+second process: 7534
+WRONG the first process is still running
+Entries in the library, and how many files are listed more than once: 23|0
