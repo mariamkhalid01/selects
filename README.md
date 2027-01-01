@@ -6,7 +6,7 @@ A screenshot library for macOS. Paste it now, find it later, clear out the rest.
 
 <picture><source srcset="site/public/img/library-dark.webp" media="(prefers-color-scheme: dark)"><img src="site/public/img/library-light.webp" alt="The Selects library with sample screenshots"></picture>
 
-[Website](https://mariamkhalid01.github.io/selects/) | [Download](https://github.com/mariamkhalid01/selects/releases/latest) | [How to install](docs/INSTALL.md) | [Roadmap](docs/ROADMAP.md)
+[Website](https://selects-mac.vercel.app/) | [Download](https://github.com/mariamkhalid01/selects/releases/latest) | [How to install](docs/INSTALL.md) | [Roadmap](docs/ROADMAP.md)
 
 > **Early version.** Selects is new and has had little use on real Macs. Your screenshots stay ordinary files and deleted ones go to the Trash, but please [report](https://github.com/mariamkhalid01/selects/issues) anything odd.
 
