@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- If macOS keeps refusing screen recording after you allowed it, Settings, Privacy can now restart Selects or reset the permission.
+
 ## 0.1.2
 
 - New setting, Menu bar only: Selects stays out of the Dock while its windows are closed, and uses less memory.

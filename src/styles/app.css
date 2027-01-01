@@ -260,7 +260,7 @@ dd { margin: 0; overflow-wrap: anywhere; user-select: text; -webkit-user-select:
 .setting strong { display: block; font-weight: 500; }
 .setting div > span { display: block; font-size: 12px; line-height: 1.45; color: var(--text-2); overflow-wrap: anywhere; }
 .setting input[type=range] { width: 170px; }
-.pairs { display: flex; gap: 8px; }
+.pairs { display: flex; flex: none; gap: 8px; }
 .folder { display: grid; gap: 7px; padding: 12px 14px; margin-bottom: 8px; border-radius: 10px; background: var(--sunken); justify-items: start; }
 .folder header { display: flex; align-items: center; gap: 10px; width: 100%; }
 .folder header div { flex: 1; min-width: 0; }

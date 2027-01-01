@@ -80,6 +80,14 @@ fn dispatch(app: &tauri::AppHandle, cmd: &str, args: Value) -> selects_core::Res
         }
         "floating_thumbnail" => native::set_floating_thumbnail(args["on"].as_bool().unwrap_or(true)).map(|_| Value::Null),
         "request_paste" => Ok(json!(native::can_paste(true))),
+        "restart" => {
+            if args["resetCapture"].as_bool().unwrap_or(false) {
+                native::reset_capture(&app.config().identifier)?;
+            }
+            native::reopen_after_exit()?;
+            app.exit(0);
+            Ok(Value::Null)
+        }
         "open_privacy" => native::open_privacy(args["pane"].as_str().unwrap_or("")).map(|_| Value::Null),
         "open_link" => {
             // Only our own project pages, never an address supplied by the page.

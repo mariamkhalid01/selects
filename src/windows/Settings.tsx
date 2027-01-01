@@ -222,6 +222,15 @@ function Privacy({ s, save }: Props) {
         <>
           <h2>Permissions</h2>
           <Permission title="Screen recording" on={system.canCapture} note="Needed to capture with Selects. Apple’s own shortcuts work without it." pane="capture" />
+          {!system.canCapture && (
+            <div className="setting">
+              <div><strong>Already allowed it?</strong><span>It counts once Selects restarts. If capturing still doesn’t work, macOS may be holding on to an older version. Reset it, take a screenshot, and allow Selects when macOS asks.</span></div>
+              <div className="pairs">
+                <button onClick={() => void call("restart").catch(fail)}>Restart</button>
+                <button onClick={() => void call("restart", { resetCapture: true }).catch(fail)}>Reset and restart</button>
+              </div>
+            </div>
+          )}
           <Permission title="Accessibility" on={system.canPaste} note="Optional. Lets the Paste Stack press ⌘V for you." pane="paste" />
         </>
       )}

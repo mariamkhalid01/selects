@@ -42,7 +42,7 @@ fn main() {
                         "paste_next" => app.stack_next().map(|n| json!(n)),
                         "system" => Ok(json!({"macos": false, "version": env!("CARGO_PKG_VERSION"), "launchAtLogin": false, "canPaste": false,
                             "canCapture": true, "floatingThumbnail": true, "shortcutProblems": [], "repo": "https://github.com/mariamkhalid01/selects"})),
-                        "capture" | "pin" | "launch_at_login" | "floating_thumbnail" | "request_paste" | "open_privacy" | "open_link" | "show_settings" =>
+                        "capture" | "pin" | "launch_at_login" | "floating_thumbnail" | "request_paste" | "open_privacy" | "restart" | "open_link" | "show_settings" =>
                             Err(Error::Unsupported("This needs the Mac app.".into())),
                         "hud_last" => Ok(json!({"id": 1, "copied": true, "at": 1})),
                         "pause_shortcuts" | "hide_hud" => Ok(Value::Null),

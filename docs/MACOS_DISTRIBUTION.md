@@ -182,7 +182,7 @@ Screen recording and Accessibility have no such key. `NSNetworkVolumesUsageDescr
 - **Screen recording starts working after the app is reopened.**
 - **Folder access** is noticed within a minute, as Selects rescans at least that often.
 - **Removing Accessibility** takes effect at once: each paste checks it.
-- **After an update**, the switch can look on while nothing works, because it belongs to the previous build. Select Selects in the list, remove it with the minus button, and allow it again.
+- **After an update**, the switch can look on while nothing works, because it belongs to the previous build. **Reset and restart** in Settings, Privacy clears it with `tccutil` and reopens the app.
 - **macOS 15 and later** remind people [about once a month](https://www.macrumors.com/2024/08/15/macos-sequoia-screen-recording-app-permissions/) that an app can record the screen. We haven’t checked whether this happens with Selects.
 
 To see a first run again while developing, this forgets every permission for Selects on your Mac:

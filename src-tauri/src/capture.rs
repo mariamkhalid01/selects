@@ -41,7 +41,7 @@ pub fn run(app: &AppHandle, mode: &str, from_window: bool) -> Result<()> {
     if !native::request_capture() {
         windows::show_main(app);
         return Err(Error::Permission(
-            "macOS needs your permission before Selects can capture the screen. Turn on Selects under Screen & System Audio Recording, then reopen the app.".into(),
+            "macOS needs your permission before Selects can capture the screen. If you’ve already allowed it, open Settings in Selects, then Privacy.".into(),
         ));
     }
     let source = lib.platform.frontmost_app();

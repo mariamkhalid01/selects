@@ -249,6 +249,27 @@ mod mac {
         unsafe { CGPreflightScreenCaptureAccess() || CGRequestScreenCaptureAccess() }
     }
 
+    /// Forget the screen recording permission, so macOS asks again. After an update the switch in
+    /// System Settings can look on while it belongs to the previous build, which has another signature.
+    pub fn reset_capture(identifier: &str) -> Result<()> {
+        run(Command::new("/usr/bin/tccutil").args(["reset", "ScreenCapture", identifier]), "reset the permission").map(|_| ())
+    }
+
+    /// Have macOS open the app again once this process has ended. Starting it ourselves could tie
+    /// its permissions to this process.
+    pub fn reopen_after_exit() -> Result<()> {
+        let exe = std::env::current_exe().map_err(|e| Error::Internal(e.to_string()))?;
+        let app = exe.ancestors().find(|p| p.extension().is_some_and(|x| x == "app"))
+            .ok_or(Error::Unsupported("Quit Selects and open it again.".into()))?;
+        Command::new("/bin/sh")
+            .args(["-c", "while kill -0 \"$1\" 2>/dev/null; do sleep 0.1; done; exec /usr/bin/open \"$2\"", "sh"])
+            .arg(std::process::id().to_string())
+            .arg(app)
+            .spawn()
+            .map_err(|e| Error::Internal(format!("Couldn’t restart: {e}")))?;
+        Ok(())
+    }
+
     pub fn screen_count() -> usize {
         let mut ids = [0u32; 16];
         let mut n = 0u32;
@@ -327,6 +348,8 @@ mod other {
     pub fn press_paste() {}
     pub fn can_capture() -> bool { false }
     pub fn request_capture() -> bool { false }
+    pub fn reset_capture(_identifier: &str) -> Result<()> { Err(mac_only()) }
+    pub fn reopen_after_exit() -> Result<()> { Err(mac_only()) }
     pub fn screen_count() -> usize { 1 }
     pub fn floating_thumbnail() -> bool { false }
     pub fn set_floating_thumbnail(_on: bool) -> Result<()> { Err(mac_only()) }

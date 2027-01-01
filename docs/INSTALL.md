@@ -34,7 +34,18 @@ You can also [build Selects yourself](DEVELOPMENT.md#building).
 - **Accessibility** is optional. It lets “Paste next” press ⌘V for you.
 - **Desktop, Documents or Downloads**: macOS asks when Selects first reads a folder there.
 
-Because Selects isn’t signed with a developer certificate, macOS can treat a new version as a different app and forget these permissions. If capturing stops working after an update, remove Selects from the list in Privacy & Security and allow it again.
+Because Selects isn’t signed with a developer certificate, macOS can treat a new version as a different app and forget these permissions. If capturing stops working after an update, the switch can look on and still not count. To fix it:
+
+1. Choose **Quit Selects** from its menu bar icon. Closing the window isn’t enough.
+2. Open Terminal and run the line below. It only forgets this one permission.
+3. Open Selects, press ⌥⌘4, and allow it when macOS asks.
+4. Quit and open Selects once more.
+
+```bash
+tccutil reset ScreenCapture app.selects.mac
+```
+
+After 0.1.2, **Reset and restart** in Settings, Privacy does the first two steps for you.
 
 ## Updating
 
