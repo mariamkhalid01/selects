@@ -4,21 +4,39 @@ set -uo pipefail
 W="$(cd "$(mktemp -d)" && pwd -P)"; cd "$W"; ID=app.selects.mac
 TCC="/Library/Application Support/com.apple.TCC/TCC.db"
 sw_vers; csrutil status
-# Two throwaway certificates: ours, and somebody else's.
-KC="$W/test.keychain"; security create-keychain -p x "$KC"; security unlock-keychain -p x "$KC"; security set-keychain-settings "$KC"
-security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
-for n in ours theirs; do
-  openssl req -x509 -newkey rsa:2048 -nodes -days 7300 -keyout $n.key -out $n.crt -subj "/CN=Selects test $n" \
-    -addext "basicConstraints=critical,CA:false" -addext "keyUsage=critical,digitalSignature" -addext "extendedKeyUsage=critical,codeSigning" 2>/dev/null
-  openssl pkcs12 -export -legacy -inkey $n.key -in $n.crt -out $n.p12 -passout pass:x 2>/dev/null || openssl pkcs12 -export -inkey $n.key -in $n.crt -out $n.p12 -passout pass:x
-  security import $n.p12 -k "$KC" -P x -T /usr/bin/codesign
-  openssl x509 -in $n.crt -noout -fingerprint -sha1 | sed 's/.*=//; s/://g' > $n.sha
-done
-security set-key-partition-list -S apple-tool:,apple: -s -k x "$KC" > /dev/null
-security find-identity -p codesigning "$KC"; security list-keychains -d user
-# codesign only accepts a self-made certificate that the signing Mac trusts. People's Macs don't need this.
-for n in ours theirs; do sudo security add-trusted-cert -d -r trustRoot -p codeSign -k /Library/Keychains/System.keychain $n.crt; done
-security find-identity -v -p codesigning "$KC"
+# Two throwaway certificates: ours, and somebody else's. Several recipes, to find one codesign takes.
+KC="$W/test.keychain"
+cat > hello.c <<'S'
+int main(void) { return 0; }
+S
+cc -o hello hello.c
+OLDLIST=$(security list-keychains -d user | tr -d '"')
+recipe() { # openssl, extensions
+  security delete-keychain "$KC" 2>/dev/null; rm -f "$KC"*
+  security create-keychain -p x "$KC"; security unlock-keychain -p x "$KC"; security set-keychain-settings "$KC"
+  security list-keychains -d user -s "$KC" $OLDLIST
+  for n in ours theirs; do
+    printf '[req]\ndistinguished_name=d\nx509_extensions=e\nprompt=no\n[d]\nCN=Selects test %s\n[e]\n%b' $n "$2" > $n.cnf
+    $1 req -x509 -newkey rsa:2048 -nodes -days 7300 -keyout $n.key -out $n.crt -config $n.cnf 2>/dev/null
+    $1 pkcs12 -export -legacy -inkey $n.key -in $n.crt -out $n.p12 -name "Selects test $n" -passout pass:x 2>/dev/null ||
+      $1 pkcs12 -export -inkey $n.key -in $n.crt -out $n.p12 -name "Selects test $n" -passout pass:x
+    security import $n.p12 -k "$KC" -P x -A -T /usr/bin/codesign > /dev/null
+    $1 x509 -in $n.crt -noout -fingerprint -sha1 | sed 's/.*=//; s/://g' > $n.sha
+  done
+  security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k x "$KC" > /dev/null || echo "partition list failed"
+}
+FULL='basicConstraints=critical,CA:false\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=critical,codeSigning\n'
+PLAIN='keyUsage=digitalSignature\nextendedKeyUsage=codeSigning\n'
+ROOT='basicConstraints=critical,CA:true\nkeyUsage=critical,digitalSignature,keyCertSign\nextendedKeyUsage=critical,codeSigning\n'
+GOOD=""
+for tool in /usr/bin/openssl "$(command -v openssl)"; do for ext in PLAIN FULL ROOT; do for trust in no yes; do
+  [ -n "$GOOD" ] && continue
+  recipe "$tool" "${!ext}"
+  [ $trust = yes ] && for n in ours theirs; do sudo security add-trusted-cert -d -r trustRoot -p codeSign -k /Library/Keychains/System.keychain $n.crt; done
+  if out=$(codesign --force -s "$(cat ours.sha)" --keychain "$KC" hello 2>&1) && codesign -dvv hello 2>&1 | grep -q "Authority=Selects test"; then
+    GOOD="$tool $ext trust=$trust"; else echo "no: $tool $ext trust=$trust: $out"; fi
+done; done; done
+echo "works: ${GOOD:-nothing}"; [ -n "$GOOD" ] || exit 1
 # The two published versions.
 for v in 0.1.1 0.1.2; do
   curl -sSLo $v.dmg "https://github.com/mariamkhalid01/selects/releases/download/v$v/Selects-Apple-silicon.dmg"
@@ -41,7 +59,7 @@ make() { # name, version, identity
 }
 make today-1 0.1.1 -; make today-2 0.1.2 -
 make cert-1 0.1.1 "$(cat ours.sha)"; make cert-2 0.1.2 "$(cat ours.sha)"; make other-2 0.1.2 "$(cat theirs.sha)"
-for n in ours theirs; do sudo security remove-trusted-cert -d $n.crt; sudo security delete-certificate -Z "$(cat $n.sha)" /Library/Keychains/System.keychain; done
+for n in ours theirs; do sudo security remove-trusted-cert -d $n.crt 2>/dev/null; sudo security delete-certificate -Z "$(cat $n.sha)" /Library/Keychains/System.keychain 2>/dev/null; done
 security delete-keychain "$KC"; security find-identity -v -p codesigning
 req() { codesign -d -r- "$1" 2>/dev/null | sed -n 's/.*designated => //p'; }
 echo "== identity of Selects.app"; for n in today-1 today-2 cert-1 cert-2 other-2; do echo "$n: $(req $n/Selects.app)"; done
