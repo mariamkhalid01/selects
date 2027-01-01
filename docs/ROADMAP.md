@@ -4,13 +4,12 @@ What Selects could become. **Nothing here exists yet unless it says so, and noth
 
 ## Where things stand
 
-**Version 0.1.0 can** capture areas, windows and screens, and copy each one at once; pick up Apple’s own screenshots; paste several in order; search the text inside images; organize with tags, collections and smart collections; clear the Inbox with Sweep and time limits; and undo most of it.
+**Version 0.1.1 can** capture areas, windows and screens, and copy each one at once; pick up Apple’s own screenshots; paste several in order; search the text inside images; organize with tags, collections and smart collections; clear the Inbox with Sweep and time limits; and undo most of it.
 
 **What holds it back:**
 
 - It’s new. Automated tests are good, but it has had little use on real Macs.
 - The first launch needs approval in System Settings, and permissions may be lost with each update.
-- The published version 0.1.0 can trash look-alikes Sweep didn’t show, and keeps traces of deleted screenshots. Both are fixed for the next version.
 - No automatic names, no Finder tags, no markup.
 
 Details are in the [audit](IMPLEMENTATION_AUDIT.md).
@@ -23,7 +22,6 @@ Details are in the [audit](IMPLEMENTATION_AUDIT.md).
 
 | | Value | Effort | Risk | Depends on |
 | --- | --- | --- | --- | --- |
-| **Publish the fixes** for Sweep and leftover traces | High | Small | Low | |
 | **Try everything on real Macs**, following the [list](IMPLEMENTATION_AUDIT.md#needs-testing-on-a-real-mac) | High | Medium | Low | Several Macs, macOS 13 to the newest |
 | **Confirm copied text in the capture panel** | Medium | Small | Low | |
 | **Explain a failed start** instead of closing | Medium | Small | Low | |
@@ -75,8 +73,7 @@ Text recognition and searching it **already exist**. These go further.
 
 ```mermaid
 flowchart LR
-  a["Publish the fixes for<br/>Sweep and leftover traces"] --> b["Test on real Macs"]
-  b --> c["Invite more people"]
+  b["Test on real Macs"] --> c["Invite more people"]
   c --> d["Notarize"]
   d --> e["Consider an<br/>update check"]
   p["Store positions<br/>of text"] --> h["Highlight matches"]

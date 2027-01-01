@@ -18,7 +18,7 @@ What was checked in version 0.1.0, how, and what wasn’t. Done on January 1, 20
 
 Every feature in [FEATURES.md](FEATURES.md) is implemented. There are no placeholders, dead buttons or invented data. The engine is well tested. The parts that only exist on a Mac are not: several have never been seen working by anyone who wrote it down.
 
-Two things had to be fixed before inviting more people: Sweep could trash pictures it didn’t show, and deleted screenshots left readable traces. **Both were fixed on `main` the same day. The published version 0.1.0 still has them.**
+Two things had to be fixed before inviting more people: Sweep could trash pictures it didn’t show, and deleted screenshots left readable traces. **Version 0.1.1 fixes both.**
 
 ## Defects found
 
@@ -62,7 +62,7 @@ In order of how much depends on it.
 
 | Test | Why |
 | --- | --- |
-| Update from one version to the next | Are permissions lost? Nobody knows, as there has been one version. |
+| Update from one version to the next | Are permissions lost? Going from 0.1.0 to 0.1.1 is the first chance to find out. |
 | Each permission: first question, refuse, allow later, take away while running | No automated test can |
 | Capture an area and a window by hand, with and without sound | Only the whole screen has been checked |
 | Repeat last area | Depends on undocumented data |
@@ -108,27 +108,25 @@ Worth protecting: one path into the engine, the `Platform` trait, careful file h
 
 ## What stands in the way of distribution
 
-Nothing prevents it; version 0.1.0 is public. This is what limits it.
+Nothing prevents it; Selects is public. This is what limits it.
 
 | | Blocks | Fix | Cost |
 | --- | --- | --- | --- |
 | Not notarized | Everyone has to approve it by hand. Some won’t, and managed Macs may not allow it. | Developer ID and notarization | 99 USD a year |
 | Permissions may be lost with updates | People who rely on it | The same, or perhaps a self-signed certificate | The same, or free |
-| Defects 1 to 3 in the published version | Trust | Publish a new version | Minutes |
 | Intel never started | Intel users | One test | Borrowing a Mac |
 | No word of new versions | Everyone who has a bug that’s fixed | Say so clearly; decide about a check later | |
 | No way to report security problems privately | Researchers | A repository setting and `SECURITY.md` | Minutes |
 
 ## Recommended next steps
 
-1. Publish a version with the fixes for Sweep and leftover traces (1 to 3).
-2. Check on a Mac that updating from 0.1.0 clears the old traces.
-3. Add database migrations, before any new feature needs them.
-4. Work through the Mac tests, starting with updates and permissions.
-5. Explain a failed start, confirm copied text, keep a capture that can’t be saved (4, 5, 8).
-6. Add `SECURITY.md` and private reporting.
-7. Decide about the Apple Developer Program, based on how many people use it.
-8. Then new features: smart names first.
+1. Check on a Mac that updating from 0.1.0 clears the old traces.
+2. Add database migrations, before any new feature needs them.
+3. Work through the Mac tests, starting with updates and permissions.
+4. Explain a failed start, confirm copied text, keep a capture that can’t be saved (4, 5, 8).
+5. Add `SECURITY.md` and private reporting.
+6. Decide about the Apple Developer Program, based on how many people use it.
+7. Then new features: smart names first.
 
 ## Missing documents
 

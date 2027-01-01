@@ -1,6 +1,6 @@
 # Security and privacy
 
-What Selects can see, what it keeps, and how sure we are. Written from the source on `main`. Where the published version 0.1.0 differs, it says so. The short version for users is [PRIVACY.md](PRIVACY.md).
+What Selects can see, what it keeps, and how sure we are. Written from the source of version 0.1.1. The short version for users is [PRIVACY.md](PRIVACY.md).
 
 ## In short
 
@@ -78,7 +78,7 @@ Elsewhere: captures in progress in the system’s temporary folder, `~/Library/L
 
 **Inside the database file**, deleted content is overwritten, not just marked as free. Copies that macOS makes, such as Time Machine and disk snapshots, are beyond Selects’ reach.
 
-**Version 0.1.0 kept more:** previews stayed indefinitely, text stayed for 30 days, and turning off reading left existing text in place. The next version clears these at its first launch. Until then, Rebuild in Settings, General clears the previews.
+**Version 0.1.0 kept more:** previews stayed indefinitely, text stayed for 30 days, and turning off reading left existing text in place. Version 0.1.1 clears these at its first launch.
 
 To clear everything, follow [Removing](INSTALL.md#removing).
 
@@ -102,7 +102,7 @@ Programs started by Selects, all part of macOS: `screencapture`, `sips`, `defaul
 - A folder that can’t be read is never treated as empty.
 - A damaged library is put aside, not erased.
 
-In version 0.1.0, [Sweep can trash look-alikes it didn’t show you](IMPLEMENTATION_AUDIT.md#defects-found). They go to the Trash, so they can be put back. This is fixed for the next version.
+In version 0.1.0, [Sweep can trash look-alikes it didn’t show you](IMPLEMENTATION_AUDIT.md#defects-found). They go to the Trash, so they can be put back. Version 0.1.1 fixes this.
 
 ## Inside the app
 

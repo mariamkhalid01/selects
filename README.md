@@ -113,7 +113,6 @@ Words under three letters search names, apps and tags, but not the text in image
 - Files are named by date and time. There are no automatic names.
 - There’s no markup, video, scrolling capture or sharing by link.
 - Tags are Selects’ own, not Finder’s.
-- In version 0.1.0, Sweep can trash look-alikes it didn’t show you when more than nine match, so check the number it gives. This is fixed for the next version.
 - English only.
 
 ## Privacy

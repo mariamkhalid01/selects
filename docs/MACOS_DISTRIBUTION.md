@@ -7,7 +7,7 @@ Two kinds of statement are kept apart:
 - **This project**: read from this repository or from the published 0.1.0 files.
 - **Apple’s rules**: how macOS works for every app, with a link. Apple changes these; check the link before relying on one. Checked January 2027.
 
-**In short.** Selects can be given away for free, and it is: version 0.1.0 is on GitHub. The price is that every new user has to approve it by hand in System Settings. Removing that step takes an Apple Developer Program membership, 99 USD a year, and no change to the app that we know of.
+**In short.** Selects can be given away for free, and it is: it’s on GitHub. The price is that every new user has to approve it by hand in System Settings. Removing that step takes an Apple Developer Program membership, 99 USD a year, and no change to the app that we know of.
 
 - [Where the project stands](#where-the-project-stands)
 - [Code signing](#code-signing)
@@ -53,7 +53,7 @@ Two kinds of statement are kept apart:
 **What an ad-hoc signature costs the people using Selects:**
 
 1. **They have to approve the app** before it opens the first time.
-2. **Permissions can be forgotten after an update.** macOS remembers a permission together with the identity of the app. An ad-hoc identity is different in every build, so a new version can look like a new app. Apple engineers describe this on the [developer forums](https://developer.apple.com/forums/thread/678816). We haven’t tested it from one release of Selects to the next, because there has only been one. Plan for people to allow screen recording again after each update.
+2. **Permissions can be forgotten after an update.** macOS remembers a permission together with the identity of the app. An ad-hoc identity is different in every build, so a new version can look like a new app. Apple engineers describe this on the [developer forums](https://developer.apple.com/forums/thread/678816). We haven’t tested it from one release of Selects to the next. Plan for people to allow screen recording again after each update.
 
 The second one isn’t visible on the first day and will annoy people most.
 
@@ -193,7 +193,7 @@ tccutil reset All app.selects.mac
 
 ## What people go through when installing
 
-This is the experience with 0.1.0. The version for users is [INSTALL.md](INSTALL.md).
+This is the experience today. The version for users is [INSTALL.md](INSTALL.md).
 
 1. **Download** the DMG for their processor.
 2. **Open** it and **drag** Selects onto Applications.
@@ -288,7 +288,7 @@ If it’s refused, `xcrun notarytool log <submission id> --keychain-profile "sel
 
 Add the secrets before changing the workflow. A secret that doesn’t exist arrives as an empty value, which Tauri treats as a broken certificate. Never commit a certificate, key or password.
 
-**5. Clean up.** Shorten `INSTALL.md`, take the line out of the DMG background, and add `spctl` and `stapler` to the workflow’s checks. People who have 0.1.0 will have to allow permissions once more, since the identity changes.
+**5. Clean up.** Shorten `INSTALL.md`, take the line out of the DMG background, and add `spctl` and `stapler` to the workflow’s checks. People who already have Selects will have to allow permissions once more, since the identity changes.
 
 ## Checklists
 

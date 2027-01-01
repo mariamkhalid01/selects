@@ -1,6 +1,6 @@
 # Architecture
 
-How Selects is built, and why. Everything here describes version 0.1.0 as it is in this repository. Known weaknesses are in [IMPLEMENTATION_AUDIT.md](IMPLEMENTATION_AUDIT.md), and plans are in [ROADMAP.md](ROADMAP.md).
+How Selects is built, and why. Everything here describes version 0.1.1 as it is in this repository. Known weaknesses are in [IMPLEMENTATION_AUDIT.md](IMPLEMENTATION_AUDIT.md), and plans are in [ROADMAP.md](ROADMAP.md).
 
 - [The short version](#the-short-version)
 - [Technology](#technology)

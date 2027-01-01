@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
 
 - Sweep only moves look-alikes to the Trash that it showed you. Groups are at most nine, and larger ones are easier to see.
 - Deleting a screenshot, or no longer watching its folder, removes its preview right away. Deleting also removes its recognized text. Both are made again if you undo.
