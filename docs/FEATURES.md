@@ -1,8 +1,8 @@
 # Features
 
-Every feature in version 0.1.0, 45 in all, one at a time. Anything not listed here doesn’t exist yet; ideas are in [ROADMAP.md](ROADMAP.md).
+Every feature, 45 in all, one at a time. This describes `main`; the [changelog](../CHANGELOG.md) lists what isn’t in the published version yet. Anything not listed here doesn’t exist yet; ideas are in [ROADMAP.md](ROADMAP.md).
 
-Paths without a folder are in `crates/core/src/` for `commands.rs`, `scan.rs`, `watch.rs`, `indexer.rs`, `images.rs`, `query.rs`, `ops.rs`, `undo.rs` and `db.rs`; in `src-tauri/src/` for `capture.rs`, `native.rs`, `menu.rs`, `shortcuts.rs`, `windows.rs` and `main.rs`; and in `src/` for TypeScript.
+Paths without a folder are in `crates/core/src/` for `commands.rs`, `scan.rs`, `watch.rs`, `indexer.rs`, `images.rs`, `query.rs`, `ops.rs`, `undo.rs`, `forget.rs` and `db.rs`; in `src-tauri/src/` for `capture.rs`, `native.rs`, `menu.rs`, `shortcuts.rs`, `windows.rs` and `main.rs`; and in `src/` for TypeScript.
 
 “Not verified” means the code is there and looks right, but no one has recorded seeing it work on a real Mac. [IMPLEMENTATION_AUDIT.md](IMPLEMENTATION_AUDIT.md) lists what has been checked and how.
 
@@ -456,7 +456,7 @@ All captures run Apple’s own `/usr/sbin/screencapture`. Only one can run at a 
 | **Source** | `src/components/Sweep.tsx`; `sweep_groups` in `commands.rs`, `images.rs` |
 | **macOS APIs and libraries** | None |
 | **Permission** | Access to the folder, if macOS protects it (Desktop, Documents, Downloads, removable disks) |
-| **Limits** | **Known defect:** at most nine look-alikes are shown, but keeping one trashes the whole group, including any you couldn’t see. The text does give the full number. They can be restored with ⌘Z or from the Trash. Reproduced with 12 identical shots. |
+| **Limits** | Shows at most nine look-alikes at once; more come as a further group. Version 0.1.0 trashed the whole group even when it was larger than nine. |
 
 ### Time limits
 
@@ -504,11 +504,11 @@ All captures run Apple’s own `/usr/sbin/screencapture`. Only one can run at a 
 | **What it does** | Deletes the way Finder does. |
 | **Why it exists** | Mistakes must be recoverable. |
 | **How to use it** | ⌫ or ⌘⌫, and most menus. Asks first from ten upward. |
-| **What happens inside** | Calls macOS, remembers where the file went, and hides the entry for 30 days. |
-| **Source** | `trash` in `commands.rs`, `native.rs` |
+| **What happens inside** | Calls macOS, remembers where the file went, hides the entry for 30 days, and removes its preview and text. |
+| **Source** | `trash` in `commands.rs`, `forget.rs`, `native.rs` |
 | **macOS APIs and libraries** | `NSFileManager.trashItemAtURL` |
 | **Permission** | Access to the folder, if macOS protects it (Desktop, Documents, Downloads, removable disks) |
-| **Limits** | The thumbnail stays in the cache until you press Rebuild in Settings. See [Security and privacy](SECURITY_AND_PRIVACY.md#what-stays-after-you-delete-something). |
+| **Limits** | The preview and recognized text go at once, and are made again if you undo. Name and tags stay for 30 days. See [Security and privacy](SECURITY_AND_PRIVACY.md#what-stays-after-you-delete-something). |
 
 ### Undo
 
@@ -549,7 +549,7 @@ All captures run Apple’s own `/usr/sbin/screencapture`. Only one can run at a 
 | **Source** | `recognize_text` in `native.rs`; `indexer.rs` |
 | **macOS APIs and libraries** | Vision |
 | **Permission** | Access to the folder, if macOS protects it (Desktop, Documents, Downloads, removable disks) |
-| **Limits** | On your Mac only. A large first scan takes a while. Turning it off stops reading but **doesn’t remove text already stored**. A failed image isn’t tried again until it changes. |
+| **Limits** | On your Mac only. A large first scan takes a while. Turning it off also removes the text already found; turning it on reads everything again. A failed image isn’t tried again until it changes. |
 
 ## The app itself
 
@@ -642,7 +642,7 @@ All captures run Apple’s own `/usr/sbin/screencapture`. Only one can run at a 
 | **Source** | `commands.rs`, `indexer.rs` |
 | **macOS APIs and libraries** | None |
 | **Permission** | None |
-| **Limits** | The only way to remove previews of deleted screenshots. |
+| **Limits** | None known. |
 
 ### Checking for updates
 

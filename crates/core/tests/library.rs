@@ -209,6 +209,18 @@ fn sweep_groups_versions_of_the_same_screen() {
     assert_eq!(l.app.call("sweep", json!({})).unwrap(), json!([]));
 }
 
+/// Keeping one shot trashes the rest of its group, so a group must fit on screen.
+#[test]
+fn sweep_never_groups_more_than_it_can_show() {
+    let l = Lib::new();
+    png(&l.shot("0.png"), 90, 60, 1);
+    for n in 1..21 { std::fs::copy(l.shot("0.png"), l.shot(&format!("{n}.png"))).unwrap(); }
+    l.sync();
+    let g = l.app.call("sweep", json!({})).unwrap();
+    let sizes: Vec<usize> = g.as_array().unwrap().iter().map(|g| g.as_array().unwrap().len()).collect();
+    assert_eq!(sizes, [9, 9, 3], "nothing is left out either");
+}
+
 #[test]
 fn expired_shots_go_to_the_trash_and_can_be_rescued() {
     let l = Lib::new();
@@ -311,9 +323,11 @@ fn removing_a_folder_leaves_its_files() {
     let l = Lib::new();
     png(&l.shot("a.png"), 40, 30, 1);
     l.sync();
+    let id = l.find("")[0];
     l.app.call("remove_folder", json!({"id":1})).unwrap();
     assert!(l.find("").is_empty());
     assert!(l.shot("a.png").exists());
+    assert!(!l.app.thumb_path(id).exists(), "but not its previews");
 }
 
 /// Search has to feel instant in a big library. Generous limits: this guards against
@@ -356,4 +370,111 @@ fn a_linked_folder_does_not_list_captures_twice() {
     app.call("move", json!({"ids": [id], "dir": root.join("link")})).unwrap();
     app.scan_all().unwrap();
     assert_eq!(count(), 1);
+}
+
+/// Give a shot some recognized text, whether or not this machine can read any.
+fn write_text(root: &Path, id: i64, text: &str) {
+    let d = db::open(&root.join("data/library.db")).unwrap().db;
+    d.execute("UPDATE shots SET ocr='done',text=?1 WHERE id=?2", rusqlite::params![text, id]).unwrap();
+    db::reindex(&d, id).unwrap();
+}
+
+/// Whether any file of the library contains this, as someone looking at the raw bytes would see it.
+fn on_disk(root: &Path, needle: &str) -> Vec<String> {
+    std::fs::read_dir(root.join("data")).unwrap().flatten()
+        .filter(|f| std::fs::read(f.path()).unwrap().windows(needle.len()).any(|w| w == needle.as_bytes()))
+        .map(|f| f.file_name().to_string_lossy().into_owned()).collect()
+}
+
+#[test]
+fn deleting_leaves_no_preview_or_text_and_undo_makes_them_again() {
+    let l = Lib::new();
+    png(&l.shot("a.png"), 40, 30, 1);
+    png(&l.shot("b.png"), 40, 30, 2);
+    l.sync();
+    let (a, b) = (l.find("name:a")[0], l.find("name:b")[0]);
+    for id in [a, b] { write_text(&l.root, id, "quokka passphrase"); }
+    assert_eq!(l.find("quokka").len(), 2);
+    l.app.call("tag", json!({"ids":[a], "name":"kept tag"})).unwrap();
+    l.app.drag_image(a).unwrap();
+
+    l.app.call("trash", json!({"ids":[a]})).unwrap();
+    assert!(!l.app.thumb_path(a).exists());
+    assert!(!l.root.join("cache/thumbnails/drag.png").exists());
+    assert_eq!(l.app.call("text", json!({"id":a})).unwrap(), json!(""));
+    assert!(l.app.thumb_path(b).exists(), "others are left alone");
+    l.app.index_all();
+    assert!(!l.app.thumb_path(a).exists(), "nothing is made for a file in the Trash");
+
+    l.app.undo().unwrap();
+    l.app.index_all();
+    assert!(l.app.thumb_path(a).exists());
+    assert_eq!(l.find("tag:\"kept tag\""), [a]);
+
+    // Deleted in Finder instead.
+    std::fs::remove_file(l.shot("b.png")).unwrap();
+    l.sync();
+    assert!(!l.app.thumb_path(b).exists());
+    let root = l.root.clone();
+    let Lib { app, _d, .. } = l;
+    drop(app);
+    assert!(on_disk(&root, "quokka").is_empty(), "{:?}", on_disk(&root, "quokka"));
+}
+
+#[test]
+fn a_file_moved_between_folders_keeps_its_text() {
+    let l = Lib::new();
+    let other = l.root.join("other");
+    std::fs::create_dir_all(&other).unwrap();
+    l.app.call("add_folder", json!({"path": other})).unwrap();
+    png(&l.shot("a.png"), 40, 30, 1);
+    l.sync();
+    let id = l.find("")[0];
+    write_text(&l.root, id, "quokka");
+    std::fs::rename(l.shot("a.png"), other.join("a.png")).unwrap();
+    l.sync();
+    assert_eq!(l.find("quokka"), [id]);
+}
+
+#[test]
+fn turning_off_reading_removes_the_text() {
+    let l = Lib::new();
+    png(&l.shot("a.png"), 40, 30, 1);
+    l.sync();
+    let id = l.find("")[0];
+    write_text(&l.root, id, "quokka passphrase");
+    {
+        let d = db::open(&l.root.join("data/library.db")).unwrap().db;
+        db::backup(&d, &l.root.join("data/library.db")).unwrap();
+    }
+    assert!(!on_disk(&l.root, "quokka").is_empty());
+    let mut s = l.app.call("bootstrap", json!({})).unwrap()["settings"].clone();
+    s["readText"] = json!(false);
+    l.app.call("save_settings", s).unwrap();
+    l.app.index_all();
+    assert!(l.find("quokka").is_empty());
+    assert_eq!(l.find("a"), [id], "names can still be searched");
+    assert!(on_disk(&l.root, "quokka").is_empty(), "{:?}", on_disk(&l.root, "quokka"));
+}
+
+/// Version 0.1.0 left these behind.
+#[test]
+fn opening_clears_leftovers_of_an_older_version() {
+    let l = Lib::new();
+    png(&l.shot("a.png"), 40, 30, 1);
+    png(&l.shot("b.png"), 40, 30, 2);
+    l.sync();
+    let (a, b) = (l.find("name:a")[0], l.find("name:b")[0]);
+    l.app.call("trash", json!({"ids":[a]})).unwrap();
+    write_text(&l.root, a, "quokka");
+    let stray = l.app.thumb_path(5001);
+    std::fs::create_dir_all(stray.parent().unwrap()).unwrap();
+    for p in [&stray, &l.app.thumb_path(a)] { std::fs::copy(l.app.thumb_path(b), p).unwrap(); }
+    let root = l.root.clone();
+    let Lib { app, _d, .. } = l;
+    drop(app);
+    let (app, _) = open(&root);
+    assert!(!stray.exists() && !app.thumb_path(a).exists());
+    assert!(app.thumb_path(b).exists());
+    assert_eq!(app.call("text", json!({"id":a})).unwrap(), json!(""));
 }

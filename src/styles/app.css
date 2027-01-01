@@ -150,6 +150,11 @@ dd { margin: 0; overflow-wrap: anywhere; user-select: text; -webkit-user-select:
 .paper img { display: block; max-width: 100%; max-height: min(100%, calc(100vh - 252px)); width: auto; height: auto; object-fit: contain; border-radius: 4px; box-shadow: 0 8px 34px rgb(0 0 0 / .24), 0 0 0 .5px rgb(0 0 0 / .2); }
 .many .paper img { max-height: calc(100vh - 290px); }
 .many figure { flex: 0 1 auto; padding: 14px; border-radius: 14px; }
+.many.rows { display: grid; gap: 12px; align-content: center; padding-inline: 32px; }
+.many.rows figure { padding: 10px; }
+.many.rows .paper img { max-height: calc(50vh - 190px); }
+.many.rows figcaption { margin-top: 8px; }
+.many.rows figcaption span { display: none; }
 .many figure:not(.picked) { opacity: .62; }
 .many figure.picked { box-shadow: 0 0 0 2.5px var(--mark); background: var(--mark-soft); }
 .sweep figcaption { display: flex; align-items: baseline; gap: 8px; margin-top: 16px; max-width: 100%; white-space: nowrap; }

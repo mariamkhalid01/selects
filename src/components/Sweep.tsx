@@ -135,9 +135,10 @@ export function Sweep() {
       {total > 0 && <div className="progress" style={{ transform: `scaleX(${at / total})` }} />}
       {!groups ? <div className="body" /> : group ? (
         <>
-          <div className={"body" + (group.length > 1 ? " many" : "")} key={at}>
-            {group.length > 9 ? group.slice(0, 9).map((id, i) => <Frame key={id} id={id} n={i + 1} picked={i === pick} verdict={verdict} choose={() => setPick(i)} />)
-              : group.map((id, i) => <Frame key={id} id={id} n={group.length > 1 ? i + 1 : 0} picked={i === pick} verdict={verdict} choose={() => setPick(i)} />)}
+          <div className={"body" + (group.length > 1 ? " many" : "") + (group.length > 4 ? " rows" : "")} key={at}
+            style={group.length > 4 ? { gridTemplateColumns: `repeat(${Math.ceil(group.length / 2)}, minmax(0, 1fr))` } : undefined}>
+            {/* Every shot in the group is drawn: whatever isn't picked goes to the Trash. */}
+            {group.map((id, i) => <Frame key={id} id={id} n={group.length > 1 ? i + 1 : 0} picked={i === pick} verdict={verdict} choose={() => setPick(i)} />)}
           </div>
           <footer>
             {group.length > 1 && <p>These {group.length} look nearly the same. Pick the best with the arrow keys; the rest go to the Trash.</p>}

@@ -1,12 +1,12 @@
 # Security and privacy
 
-What Selects can see, what it keeps, and how sure we are. Written from the source of version 0.1.0. The short version for users is [PRIVACY.md](PRIVACY.md).
+What Selects can see, what it keeps, and how sure we are. Written from the source on `main`. Where the published version 0.1.0 differs, it says so. The short version for users is [PRIVACY.md](PRIVACY.md).
 
 ## In short
 
 - **Selects sends nothing anywhere.** There is no account, server, analytics, crash report or update check.
 - **It isn’t sealed off from the world.** It copies screenshots to the clipboard, which other apps can read, and links open in your browser.
-- **It stores the text it finds in your screenshots**, unencrypted, and some of that outlasts the screenshot.
+- **It stores the text it finds in your screenshots**, unencrypted, until you delete the screenshot or turn reading off.
 - **It isn’t sandboxed.** Like most Mac apps from outside the App Store, it runs with your own access to your files.
 
 ## Does anything leave the Mac?
@@ -68,15 +68,19 @@ Elsewhere: captures in progress in the system’s temporary folder, `~/Library/L
 
 | You do | What goes | What stays |
 | --- | --- | --- |
-| Move a screenshot to the Trash | It leaves the library | The file, until you empty the Trash. Its **text and details for 30 days**, for Undo. Its **thumbnail, indefinitely.** |
+| Move a screenshot to the Trash, or delete its file | Its preview and recognized text, at once | The file, until you empty the Trash. Its name, tags and other details for 30 days, in case it comes back. |
 | Empty the Trash | The file | As above |
-| Stop watching a folder | Entries, tags and text, at once | The files. Their **thumbnails.** Everything in `library.backup` until the next backup. SQLite may also keep traces inside the file until it reuses the space. |
-| Turn off Read text in screenshots | No more reading | **Text already read**, which stays searchable |
+| Stop watching a folder | Entries, tags, text and previews, at once | The files |
+| Turn off Read text in screenshots | All recognized text, in the backup too | Previews, which can be readable themselves |
 | Delete the app | The app | All of the above, and the changed macOS preview setting if you used it |
 
-**To remove what’s left behind today:** Settings, General, Rebuild clears every thumbnail and makes new ones for what’s still there. To clear everything, follow [Removing](INSTALL.md#removing).
+**The backup lags behind.** `library.backup` is only renewed at launch, when it’s more than a day old. Until then it can hold the text and details of something you deleted. A library that was set aside as damaged keeps what it had.
 
-These are shortcomings, not choices. They’re at the top of the list in the [audit](IMPLEMENTATION_AUDIT.md#recommended-next-steps).
+**Inside the database file**, deleted content is overwritten, not just marked as free. Copies that macOS makes, such as Time Machine and disk snapshots, are beyond Selects’ reach.
+
+**Version 0.1.0 kept more:** previews stayed indefinitely, text stayed for 30 days, and turning off reading left existing text in place. The next version clears these at its first launch. Until then, Rebuild in Settings, General clears the previews.
+
+To clear everything, follow [Removing](INSTALL.md#removing).
 
 ## Permissions
 
@@ -98,7 +102,7 @@ Programs started by Selects, all part of macOS: `screencapture`, `sips`, `defaul
 - A folder that can’t be read is never treated as empty.
 - A damaged library is put aside, not erased.
 
-One known defect weakens this. [Sweep can trash look-alikes it didn’t show you](IMPLEMENTATION_AUDIT.md#defects-found). They go to the Trash, so they can be put back.
+In version 0.1.0, [Sweep can trash look-alikes it didn’t show you](IMPLEMENTATION_AUDIT.md#defects-found). They go to the Trash, so they can be put back. This is fixed for the next version.
 
 ## Inside the app
 
@@ -117,7 +121,7 @@ One known defect weakens this. [Sweep can trash look-alikes it didn’t show you
 | Risk | How likely, how bad | What would help |
 | --- | --- | --- |
 | Someone with access to your account reads the library and learns what’s in years of screenshots | Needs access already; serious | Encryption, or excluding sensitive folders. Today: don’t watch folders with secrets in them. |
-| Deleted screenshots live on as thumbnails and text | Certain; matters for sensitive ones | Delete thumbnails with the entry, and text when reading is turned off |
+| The backup holds text of something deleted since it was made | Likely for a day or more; matters for sensitive ones | Renewing the backup while running |
 | A password or private picture on the clipboard is picked up by another app | Depends on what you run | Turn off automatic copying |
 | A malicious image file exploits a decoder | Unlikely. Decoding is mostly in Rust, which prevents the common kind of flaw. Apple’s code handles HEIC and text. | Keep dependencies current. Nothing checks this automatically yet. |
 | A flaw lets foreign code run in the page | Unlikely; it could then move files through `move`, `import` and `add_folder` | Have Rust open the folder dialog and keep the path |

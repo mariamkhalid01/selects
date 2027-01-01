@@ -50,6 +50,8 @@ impl App {
     pub fn undo(&self) -> Result<Option<String>> {
         let Some(entry) = self.undo.lock().unwrap().pop() else { return Ok(None) };
         let result = self.reverse(&entry.action);
+        // Screenshots back from the Trash need a new preview.
+        self.kick();
         self.emit(Event::Changed);
         result.map(|_| Some(entry.label))
     }

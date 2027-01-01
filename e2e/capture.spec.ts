@@ -44,6 +44,25 @@ test("sweep shows look-alikes together and keeps the chosen one", async ({ lib, 
   expect(files(engine.shots)).toHaveLength(7);
 });
 
+test("sweep only trashes look-alikes it showed", async ({ lib, engine }) => {
+  for (let n = 0; n < 12; n++) await engine.capture(70);
+  await side(lib, "Inbox").click();
+  await lib.getByRole("button", { name: "Sweep" }).click();
+  const s = lib.getByRole("dialog", { name: "Sweep Inbox" });
+  await expect(s).toContainText("These 9 look nearly the same");
+  const frames = s.getByRole("figure");
+  await expect(frames).toHaveCount(9);
+  for (const f of await frames.all()) await expect(f).toBeInViewport({ ratio: 1 });
+  await lib.keyboard.press("9");
+  await expect(frames.nth(8)).toHaveClass(/picked/);
+  await lib.keyboard.press("k");
+  await expect(s).toContainText("These 3 look nearly the same");
+  expect(files(engine.shots)).toHaveLength(10);
+  await s.getByRole("button", { name: "Go back" }).click();
+  await expect(frames).toHaveCount(9);
+  expect(files(engine.shots)).toHaveLength(18);
+});
+
 test("the paste stack hands captures out in order", async ({ lib, engine }) => {
   await lib.getByRole("button", { name: "Capture" }).click();
   await lib.getByRole("menuitem", { name: "Start Paste Stack" }).click();

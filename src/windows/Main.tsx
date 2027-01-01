@@ -78,7 +78,7 @@ function Empty() {
     return (
       <div className="empty">
         <h2>Nothing matches “{q}”</h2>
-        <p>{boot.settings.readText && !boot.ocr ? "Selects searched names, tags and apps." : "Selects searched names, tags, apps and the text inside your screenshots."}</p>
+        <p>{boot.settings.readText && boot.ocr ? "Selects searched names, tags, apps and the text inside your screenshots." : "Selects searched names, tags and apps."}</p>
         <button onClick={() => act.search("")}>Clear search</button>
       </div>
     );

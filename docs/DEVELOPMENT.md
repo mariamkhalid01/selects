@@ -93,8 +93,8 @@ Packaging, signing and publishing are in [MACOS_DISTRIBUTION.md](MACOS_DISTRIBUT
 | Command | Covers | Needs |
 | --- | --- | --- |
 | `npm run typecheck` | TypeScript in `src/` | |
-| `cargo test -p selects-core` | 26 tests of the engine on real temporary folders, including damage, moved files, interrupted work and 20,000 entries | |
-| `npm run test:e2e` | 15 tests of the interface with the real engine | Chromium |
+| `cargo test -p selects-core` | 31 tests of the engine on real temporary folders, including damage, moved files, interrupted work and 20,000 entries | |
+| `npm run test:e2e` | 16 tests of the interface with the real engine | Chromium |
 | `cargo test -p selects` | 4 tests of the Trash, clipboard and text recognition. **Replaces your clipboard.** | A Mac |
 | `scripts/mac-smoke.sh path/to/Selects.app` | Launches a build, checks that a new file is found, previewed and read | A Mac |
 
@@ -183,7 +183,7 @@ An older Selects refuses a newer library, so people can’t go back after updati
 | --- | --- |
 | What counts as a screenshot | `NAME_STARTS` and `scan_folder` in `scan.rs` |
 | A search filter | `filter` in `query.rs`; `rules.ts` for smart collections; `Search` in `Toolbar.tsx` for suggestions; the table in the README |
-| How alike look-alikes are | `ALIKE_BITS` and `ALIKE_SECONDS` in `commands.rs` |
+| How alike look-alikes are, and how many at once | `ALIKE_BITS`, `ALIKE_SECONDS` and `ALIKE_MOST` in `commands.rs`. Sweep must be able to show a whole group. |
 | Thumbnail quality | `THUMB_EDGE` and `analyse` in `images.rs`, then Rebuild in Settings |
 | Default shortcuts | `default_shortcuts` in `settings.rs`, and the README. People who have saved settings keep theirs. |
 | Names of new captures | `finish_capture` in `commands.rs` |

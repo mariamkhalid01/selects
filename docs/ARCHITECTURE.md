@@ -99,6 +99,7 @@ Exact versions are in `package-lock.json` and `Cargo.lock`.
 | `src/images.rs` | Decoding, thumbnails, SHA-256, visual fingerprints |
 | `src/query.rs` | The search language, compiled to SQL |
 | `src/ops.rs` | Renaming and moving files without overwriting |
+| `src/forget.rs` | Removing previews and text of deleted screenshots |
 | `src/undo.rs` | The undo list, plus tagging and collecting, which undo needs to reverse |
 | `src/settings.rs` | The `Settings` struct and default shortcuts |
 | `src/platform.rs` | The `Platform` trait, and `GenericPlatform` for tests |
@@ -162,7 +163,7 @@ sequenceDiagram
   Lib-->>Web: changed, thumbs and text events as work finishes
 ```
 
-- **Housekeeping** runs once per launch. It forgets entries whose file has been missing or in the Trash for 30 days, asks for new thumbnails if the cache folder was emptied, and writes a backup if the last one is over a day old. Because it only runs at launch, an app left running for weeks makes no new backup in that time.
+- **Housekeeping** runs once per launch. It forgets entries whose file has been missing or in the Trash for 30 days, clears previews and text that should be gone, asks for new thumbnails if the cache folder was emptied, and writes a backup if the last one is over a day old. Because it only runs at launch, an app left running for weeks makes no new backup in that time.
 - **Closing the main window hides it.** Selects stays in the menu bar for the next capture. Clicking the Dock icon brings the window back. Quit ends the process.
 - **On exit**, `App::stop` tells the indexer to finish. Unfinished work is marked in the database, so it continues next time.
 - **`SELECTS_HOME`** replaces both the data and cache folders. Scripts use it to stay away from a real library.
@@ -245,7 +246,7 @@ Details that matter when changing this:
 - **The watcher waits** until 150 ms pass without another change, two seconds at most, so a file isn’t read half-written. It also rescans every 60 seconds to notice reconnected disks.
 - **Only the newest file of a burst is copied.** All of them join the Paste Stack.
 - **Thumbnails** use up to half the processor cores, four at most. An image that fails three times is marked `failed`. If the file changes while it is being read, the result is thrown away.
-- **Fingerprints** are 256-bit difference hashes. Sweep treats two shots as look-alikes when at most 18 bits differ, their shapes match within about 5%, and they were taken within 15 minutes.
+- **Fingerprints** are 256-bit difference hashes. Sweep treats two shots as look-alikes when at most 18 bits differ, their shapes match within about 5%, and they were taken within 15 minutes. A group stops at nine (`ALIKE_MOST`), because keeping one trashes the rest and all of them must be visible.
 
 ## Files on disk
 
@@ -265,6 +266,8 @@ Details that matter when changing this:
 Paths are stored with links resolved (`ops::real_path`), so a folder reached through a link isn’t treated as a second folder.
 
 **Missing is not deleted.** If a folder can’t be read, its shots stay and the folder is marked `denied` or `unavailable`. If one file is gone, its entry is hidden and kept for 30 days. If it reappears, even elsewhere in a watched folder, its tags return.
+
+**Deleted means unreadable.** When a file goes to the Trash or is missing, `forget_gone` removes its thumbnail and recognized text at once. Its name, tags and hash stay for the 30 days, so that it can come back. The preview and text are then made again. `secure_delete` makes SQLite overwrite what it deletes.
 
 ## The database
 

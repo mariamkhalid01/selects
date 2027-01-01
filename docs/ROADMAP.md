@@ -10,8 +10,7 @@ What Selects could become. **Nothing here exists yet unless it says so, and noth
 
 - It’s new. Automated tests are good, but it has had little use on real Macs.
 - The first launch needs approval in System Settings, and permissions may be lost with each update.
-- Sweep can trash look-alikes it didn’t show.
-- Traces of deleted screenshots stay in the cache and the library.
+- The published version 0.1.0 can trash look-alikes Sweep didn’t show, and keeps traces of deleted screenshots. Both are fixed for the next version.
 - No automatic names, no Finder tags, no markup.
 
 Details are in the [audit](IMPLEMENTATION_AUDIT.md).
@@ -24,8 +23,7 @@ Details are in the [audit](IMPLEMENTATION_AUDIT.md).
 
 | | Value | Effort | Risk | Depends on |
 | --- | --- | --- | --- | --- |
-| **Show every look-alike in Sweep**, or only trash what was shown | High | Small | Low | |
-| **Delete thumbnails with their screenshots**, and stored text when reading is turned off | High | Small | Low | |
+| **Publish the fixes** for Sweep and leftover traces | High | Small | Low | |
 | **Try everything on real Macs**, following the [list](IMPLEMENTATION_AUDIT.md#needs-testing-on-a-real-mac) | High | Medium | Low | Several Macs, macOS 13 to the newest |
 | **Confirm copied text in the capture panel** | Medium | Small | Low | |
 | **Explain a failed start** instead of closing | Medium | Small | Low | |
@@ -77,7 +75,7 @@ Text recognition and searching it **already exist**. These go further.
 
 ```mermaid
 flowchart LR
-  a["Fix Sweep and<br/>leftover traces"] --> b["Test on real Macs"]
+  a["Publish the fixes for<br/>Sweep and leftover traces"] --> b["Test on real Macs"]
   b --> c["Invite more people"]
   c --> d["Notarize"]
   d --> e["Consider an<br/>update check"]

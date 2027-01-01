@@ -1,6 +1,6 @@
 # Implementation audit
 
-What was checked in version 0.1.0, how, and what wasn’t. Done on January 1, 2027, by reading all of the source, running the tests, inspecting the published files and reproducing suspected problems. No app code was changed.
+What was checked in version 0.1.0, how, and what wasn’t. Done on January 1, 2027, by reading all of the source, running the tests, inspecting the published files and reproducing suspected problems. No app code was changed during the audit itself.
 
 *The working name “Snap” in early plans and “Selects” are the same app.*
 
@@ -18,7 +18,7 @@ What was checked in version 0.1.0, how, and what wasn’t. Done on January 1, 20
 
 Every feature in [FEATURES.md](FEATURES.md) is implemented. There are no placeholders, dead buttons or invented data. The engine is well tested. The parts that only exist on a Mac are not: several have never been seen working by anyone who wrote it down.
 
-Two things should be fixed before inviting more people: Sweep can trash pictures it didn’t show, and deleted screenshots leave readable traces.
+Two things had to be fixed before inviting more people: Sweep could trash pictures it didn’t show, and deleted screenshots left readable traces. **Both were fixed on `main` the same day. The published version 0.1.0 still has them.**
 
 ## Defects found
 
@@ -26,9 +26,9 @@ Two things should be fixed before inviting more people: Sweep can trash pictures
 
 | # | Problem | Weight | How we know | Where |
 | --- | --- | --- | --- | --- |
-| 1 | **Sweep trashes look-alikes it doesn’t show.** With more than nine in a group, nine are drawn and the rest go to the Trash with them. They can be restored. | High | Reproduced: 12 alike, 9 shown, 11 trashed | `Sweep.tsx`, `group.slice(0, 9)` and `decide` |
-| 2 | **Thumbnails of deleted screenshots stay** until Rebuild is pressed | High, privacy | Reproduced, for the Trash and for a folder no longer watched | No code removes them: `trash`, `remove_folder`, `housekeeping` |
-| 3 | **Recognized text stays** and can still be searched after reading is turned off | Medium, privacy | Reproduced | `save_settings` only affects new images |
+| 1, fixed | **Sweep trashes look-alikes it doesn’t show.** With more than nine in a group, nine are drawn and the rest go to the Trash with them. They can be restored. | High | Reproduced: 12 alike, 9 shown, 11 trashed | `Sweep.tsx`, `group.slice(0, 9)` and `decide`. Now groups stop at nine and every one is drawn. |
+| 2, fixed | **Thumbnails of deleted screenshots stay** until Rebuild is pressed | High, privacy | Reproduced, for the Trash and for a folder no longer watched | No code removed them. Now `forget.rs` does, and clears old ones at launch. |
+| 3, fixed | **Recognized text stays** and can still be searched after reading is turned off | Medium, privacy | Reproduced | `save_settings` only affected new images. Now `forget_text` clears it, in the backup too. |
 | 4 | **The app closes without explanation** if its library can’t be opened for a reason other than damage, for example one from a newer version | Medium | Read | `expect("start Selects")` in `main.rs` |
 | 5 | **Copied text isn’t confirmed** when the library window is hidden, which is when that shortcut is used | Medium | Read | `capture.rs` emits `Notice`; `Hud.tsx` doesn’t listen for it |
 | 6 | **The daily backup happens only at launch.** The 30-day clean-up too. | Medium | Read | `housekeeping` is called once, in `App::open` |
@@ -44,8 +44,8 @@ Two things should be fixed before inviting more people: Sweep can trash pictures
 
 | What | How |
 | --- | --- |
-| Engine: finding files, moved files, missing files and disks, search, tags, collections, rename, move, Trash, undo, import, time limits, Paste Stack order, damage and backup, interrupted work, 20,000 entries | 26 tests, all passing |
-| Interface: Inbox, Sweep, Paste Stack, settings, first launch, files changing on disk, search, rename, Trash, large batches, collections, smart collections, sorting, viewer, missing files | 15 tests in Chromium with the real engine, all passing |
+| Engine: finding files, moved files, missing files and disks, search, tags, collections, rename, move, Trash, undo, import, time limits, Paste Stack order, damage and backup, interrupted work, 20,000 entries | 31 tests, all passing |
+| Interface: Inbox, Sweep, Paste Stack, settings, first launch, files changing on disk, search, rename, Trash, large batches, collections, smart collections, sorting, viewer, missing files | 16 tests in Chromium with the real engine, all passing |
 | On a Mac: Trash, clipboard, text recognition | 4 tests, run by the Checks workflow |
 | On a Mac: the built app starts, finds a new screenshot, makes its thumbnail and reads it | `scripts/mac-smoke.sh`, same workflow |
 | On a Mac: a new file is copied by itself; ⌥⌘3 captures, saves one file and copies it; library, search, Sweep and Settings look right | `scripts/mac-photos.sh`, with [photographs](https://github.com/mariamkhalid01/selects/tree/mac-photos) |
@@ -114,15 +114,15 @@ Nothing prevents it; version 0.1.0 is public. This is what limits it.
 | --- | --- | --- | --- |
 | Not notarized | Everyone has to approve it by hand. Some won’t, and managed Macs may not allow it. | Developer ID and notarization | 99 USD a year |
 | Permissions may be lost with updates | People who rely on it | The same, or perhaps a self-signed certificate | The same, or free |
-| Defects 1 to 3 | Trust | Small changes | A few days |
+| Defects 1 to 3 in the published version | Trust | Publish a new version | Minutes |
 | Intel never started | Intel users | One test | Borrowing a Mac |
 | No word of new versions | Everyone who has a bug that’s fixed | Say so clearly; decide about a check later | |
 | No way to report security problems privately | Researchers | A repository setting and `SECURITY.md` | Minutes |
 
 ## Recommended next steps
 
-1. Fix Sweep (1).
-2. Remove traces of deleted screenshots (2 and 3).
+1. Publish a version with the fixes for Sweep and leftover traces (1 to 3).
+2. Check on a Mac that updating from 0.1.0 clears the old traces.
 3. Add database migrations, before any new feature needs them.
 4. Work through the Mac tests, starting with updates and permissions.
 5. Explain a failed start, confirm copied text, keep a capture that can’t be saved (4, 5, 8).

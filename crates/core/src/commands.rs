@@ -15,6 +15,7 @@ const RECENT_DAYS: i64 = 7;
 const ALIKE_BITS: u32 = 18;
 /// …and they were taken within this many seconds of each other.
 const ALIKE_SECONDS: i64 = 15 * 60;
+const ALIKE_MOST: usize = 9;
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -181,9 +182,13 @@ impl App {
             "save_settings" => {
                 let s: Settings = args(a)?;
                 s.save(&self.db())?;
+                let stop_reading = !s.read_text && self.settings().read_text;
                 *self.settings.lock().unwrap() = s;
+                let forgotten = if stop_reading { self.forget_text() } else { Ok(()) };
                 self.kick();
                 self.emit(Event::Settings);
+                if stop_reading { self.emit(Event::Changed); }
+                forgotten?;
                 return Ok(Value::Null);
             }
             "clear_thumbnails" => {
@@ -326,7 +331,8 @@ impl App {
     }
 
     /// The inbox as a list of groups, newest first. Near-identical shots taken close together
-    /// share a group so the best one can be chosen.
+    /// share a group so the best one can be chosen. A group never holds more than can be shown at
+    /// once, because keeping one shot moves the rest of its group to the Trash.
     fn sweep_groups(&self) -> Result<Value> {
         struct Item { id: i64, created: i64, w: i64, h: i64, print: Option<Vec<u8>> }
         // Shots taken a moment ago can only be compared once they've been read. That takes milliseconds
@@ -349,7 +355,7 @@ impl App {
         for i in &items {
             let alike = |g: &Vec<&Item>| {
                 let near = g.last().unwrap().created - i.created <= ALIKE_SECONDS;
-                near && g.iter().any(|o| match (&o.print, &i.print) {
+                near && g.len() < ALIKE_MOST && g.iter().any(|o| match (&o.print, &i.print) {
                     (Some(a), Some(b)) => {
                         // Same shape first: a wide strip and a square never count as versions of each other.
                         (o.w * i.h - i.w * o.h).abs() * 20 <= (o.w * i.h).max(1) && images::distance(a, b) <= ALIKE_BITS
@@ -462,6 +468,8 @@ impl App {
         { let mut s = self.stack.lock().unwrap(); s.items.retain(|i| !done.contains(i)); }
         let n = done.len();
         if n > 0 { self.remember(label.unwrap_or_else(|| format!("Move {} to Trash", plural(n, "screenshot"))), Action::Trash(done)); }
+        // The files are in the Trash either way. If this fails, the next launch tries again.
+        let _ = self.forget_gone();
         match failed { Some(e) => { self.emit(Event::Changed); Err(e) } None => Ok(n) }
     }
 
@@ -510,11 +518,17 @@ impl App {
         let _hold = self.scan_lock.lock().unwrap();
         let mut db = self.db();
         let tx = db.transaction()?;
+        let ids: Vec<i64> = {
+            let mut st = tx.prepare("SELECT id FROM shots WHERE folder_id=?1")?;
+            let rows = st.query_map([id], |r| r.get(0))?;
+            rows.collect::<rusqlite::Result<_>>()?
+        };
         tx.execute("DELETE FROM search WHERE rowid IN (SELECT id FROM shots WHERE folder_id=?1)", [id])?;
         tx.execute("DELETE FROM shots WHERE folder_id=?1", [id])?;
         tx.execute("DELETE FROM folders WHERE id=?1", [id])?;
         tx.execute("DELETE FROM tags WHERE id NOT IN (SELECT tag_id FROM shot_tags)", [])?;
         tx.commit()?;
+        self.remove_thumbs(&ids);
         drop(db);
         self.request_scan();
         Ok(())
@@ -679,7 +693,7 @@ impl App {
 
     /// A small picture to carry under the pointer while dragging.
     pub fn drag_image(&self, id: i64) -> Result<PathBuf> {
-        let out = self.thumbs_dir.join("drag.png");
+        let out = self.drag_path();
         images::shrink(&self.thumb_path(id), &out, 160)?;
         Ok(out)
     }

@@ -4,6 +4,7 @@
 mod commands;
 pub mod db;
 mod error;
+mod forget;
 pub mod images;
 mod indexer;
 pub mod ops;
@@ -144,13 +145,18 @@ impl App {
         self.kick();
     }
 
-    /// Forget entries whose file has been gone for a month, clear thumbnails that cache clean-up
-    /// removed, and keep a daily backup.
+    /// Forget entries whose file has been gone for a month, clear out what deleted screenshots left
+    /// behind, ask again for thumbnails that cache clean-up removed, and keep a daily backup.
     fn housekeeping(&self) -> Result<()> {
+        if !self.settings().read_text {
+            self.forget_text()?;
+        }
+        self.forget_gone()?;
         let db = self.db();
         let month_ago = now() - 30 * 86400;
         db.execute("DELETE FROM search WHERE rowid IN (SELECT id FROM shots WHERE missing_since<?1 OR trashed_at<?1)", [month_ago])?;
         db.execute("DELETE FROM shots WHERE missing_since<?1 OR trashed_at<?1", [month_ago])?;
+        self.remove_stray_thumbs(&db)?;
         let empty = std::fs::read_dir(&self.thumbs_dir).map(|mut d| d.next().is_none()).unwrap_or(true);
         if empty {
             db.execute("UPDATE shots SET thumb='pending',attempts=0 WHERE thumb='ready'", [])?;

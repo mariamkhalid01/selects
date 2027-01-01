@@ -93,11 +93,18 @@ impl App {
         let Some(job) = next.first() else { return false };
         let result = self.platform.recognize_text(&job.path);
         let db = self.db();
+        // Reading may have been turned off while this image was being read.
+        if !self.settings().read_text {
+            return false;
+        }
         let (state, text) = match result {
             Ok(t) => ("done", t),
             Err(_) => ("failed", String::new()),
         };
-        let _ = db.execute("UPDATE shots SET ocr=?1,text=?2 WHERE id=?3", params![state, text, job.id]);
+        let _ = db.execute(
+            "UPDATE shots SET ocr=?1,text=?2 WHERE id=?3 AND mtime=?4 AND state!='trashed' AND missing_since IS NULL",
+            params![state, text, job.id, job.mtime],
+        );
         let _ = db::reindex(&db, job.id);
         drop(db);
         self.emit(Event::Text(job.id));
@@ -107,6 +114,10 @@ impl App {
     pub fn thumb_path(&self, id: i64) -> PathBuf {
         // One folder per thousand keeps directory listings short in large libraries.
         self.thumbs_dir.join(format!("{}", id / 1000)).join(format!("{id}.img"))
+    }
+
+    pub(crate) fn drag_path(&self) -> PathBuf {
+        self.thumbs_dir.join("drag.png")
     }
 
     fn make_thumb(&self, job: &Job) {
@@ -122,18 +133,22 @@ impl App {
         };
         let _ = std::fs::remove_file(&converted);
         let db = self.db();
-        // The mtime guard drops the result if the file changed while we were reading it.
-        let _ = match result {
+        // These drop the result if the file changed or was deleted while we were reading it.
+        let kept = match result {
             Ok(a) => db.execute(
-                "UPDATE shots SET width=?1,height=?2,hash=?3,fingerprint=?4,thumb='ready' WHERE id=?5 AND mtime=?6",
+                "UPDATE shots SET width=?1,height=?2,hash=?3,fingerprint=?4,thumb='ready'
+                 WHERE id=?5 AND mtime=?6 AND state!='trashed' AND missing_since IS NULL",
                 params![a.width, a.height, a.hash, a.fingerprint, job.id, job.mtime],
             ),
             // Give up after a few tries. A file still being written gets a new mtime and a clean slate.
             Err(_) => db.execute(
                 "UPDATE shots SET attempts=attempts+1, thumb=CASE WHEN attempts+1>=?1 THEN 'failed' ELSE 'pending' END WHERE id=?2 AND mtime=?3",
                 params![MAX_ATTEMPTS, job.id, job.mtime],
-            ),
+            ).map(|_| 0),
         };
+        if kept.unwrap_or(0) == 0 {
+            let _ = std::fs::remove_file(&out);
+        }
     }
 
     pub fn pending(&self) -> (i64, i64) {

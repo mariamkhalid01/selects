@@ -212,7 +212,7 @@ function Privacy({ s, save }: Props) {
         <p>Selects has no accounts, no analytics and no cloud. It never connects to the internet. “Check for Updates” opens a page in your browser.</p>
         <p>Your screenshots stay in their folders. Tags, collections and recognized text are kept in a database in your Library folder.</p>
       </div>
-      <Row title="Read text in screenshots" note="Uses the text recognition built into macOS, on this Mac, so you can search for words in an image.">
+      <Row title="Read text in screenshots" note="Uses the text recognition built into macOS, on this Mac, so you can search for words in an image. Turning this off also removes the text already found.">
         <Switch on={s.readText} set={(readText) => save({ readText })} />
       </Row>
       {system.macos && (

@@ -100,6 +100,8 @@ impl App {
         for f in self.folders()? {
             added.extend(self.scan_folder(&f)?);
         }
+        // Only now: a file gone from one folder may have turned up in the next.
+        self.forget_gone()?;
         self.kick();
         Ok(added)
     }

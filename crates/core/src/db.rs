@@ -144,6 +144,8 @@ fn try_open(path: &Path) -> Result<Connection> {
     db.pragma_update(None, "journal_mode", "WAL")?;
     db.pragma_update(None, "synchronous", "NORMAL")?;
     db.pragma_update(None, "foreign_keys", "ON")?;
+    // Overwrite what is deleted, so text from a deleted screenshot isn't left inside the file.
+    db.pragma_update(None, "secure_delete", "ON")?;
     let ok: String = db.query_row("PRAGMA quick_check(1)", [], |r| r.get(0))?;
     if ok != "ok" {
         return Err(Error::Internal("The library database is damaged.".into()));
