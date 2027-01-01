@@ -42,6 +42,7 @@ for LOOK in light dark; do
   target/debug/selects-devserver "$LIB/lib" "$LIB/shots" & ENGINE=$!; sleep 2
 done
 kill $ENGINE
+scripts/mac-menubar.sh "$APP" 2>&1 | tee -a "$LOG"; cp smoke/menubar-*.png "$OUT"
 if [ -n "$DMG" ]; then open "$DMG"; sleep 6; screencapture -x "$OUT/dmg-screen.png"; fi
 say "Entries in the library, and how many files are listed more than once: $(sqlite3 "$LIB/lib/data/library.db" "SELECT count(*), count(*)-count(DISTINCT name) FROM shots")"
 ls -la "$OUT"

@@ -4,7 +4,8 @@
 # Meant for a build machine: it sends keystrokes and replaces the clipboard.
 set -uo pipefail
 APP="$1"; HERE="$(cd "$(dirname "$0")/.." && pwd)"; OUT="$HERE/smoke"; mkdir -p "$OUT"
-LIB="$(mktemp -d)"; mkdir "$LIB/shots"; DB="$LIB/lib/data/library.db"; BAD=0
+# The app stores folders with links followed, and temporary folders on a Mac are behind one.
+LIB="$(cd "$(mktemp -d)" && pwd -P)"; mkdir "$LIB/shots"; DB="$LIB/lib/data/library.db"; BAD=0
 export SELECTS_HOME="$LIB/lib" SELECTS_SHOTS="$LIB/shots"
 BIN="$APP/Contents/MacOS/selects"
 start() { "$BIN" "$@" >> "$OUT/menubar.log" 2>&1 & PID=$!; sleep 5; }
