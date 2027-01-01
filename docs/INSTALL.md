@@ -26,7 +26,7 @@ Each release lists SHA-256 checksums. To compare, run this and look for the same
 shasum -a 256 ~/Downloads/Selects-Apple-silicon.dmg
 ```
 
-You can also [build Selects yourself](CONTRIBUTING.md).
+You can also [build Selects yourself](DEVELOPMENT.md#building).
 
 ## Permissions
 
@@ -42,4 +42,9 @@ Selects doesn’t check for updates by itself. “Check for updates” opens the
 
 ## Removing
 
-Quit Selects and move it to the Trash. To remove its library too, delete `~/Library/Application Support/app.selects.mac` and `~/Library/Caches/app.selects.mac`. Your screenshots aren’t touched.
+1. In Settings, General, turn off **Open at login** if you turned it on. Otherwise a small file stays behind in `~/Library/LaunchAgents`, called `Selects.plist`.
+2. If you turned on **Instant ⇧⌘3 and ⇧⌘4**, turn it off to get Apple’s corner preview back. That’s a setting of macOS and doesn’t go away with the app.
+3. Quit Selects and move it to the Trash.
+4. To remove its library too, delete `~/Library/Application Support/app.selects.mac` and `~/Library/Caches/app.selects.mac`. This includes the text and previews it kept. There may also be a small `app.selects.mac` folder in `~/Library/WebKit`.
+
+Your screenshots aren’t touched.

@@ -1,26 +1,18 @@
-# Working on Selects
+# Contributing to Selects
 
-## Run it
+Thank you for helping. Selects is young, and reports from real Macs are as useful as code.
 
-On a Mac, with Node 22, Rust and the Xcode command line tools:
+## Reporting a problem
 
-```bash
-npm install
-```
+Use the [issue form](https://github.com/mariamkhalid01/selects/issues/new/choose). Say what you did, what happened, and which version of Selects and macOS you have, on Apple silicon or Intel. Look at the [known defects](IMPLEMENTATION_AUDIT.md#defects-found) first. Please don’t attach private screenshots or your library file.
 
-```bash
-npx tauri dev
-```
+For security problems, see [how to report them](SECURITY_AND_PRIVACY.md#reporting-a-problem).
 
-To work on the interface on any system, with sample screenshots and the real engine:
+## Changing code
 
-```bash
-demo/run.sh start
-```
+[DEVELOPMENT.md](DEVELOPMENT.md) covers setting up, running, testing and adding a feature. [ARCHITECTURE.md](ARCHITECTURE.md) explains how it fits together. For anything larger than a fix, open an issue first, so nobody builds something that [isn’t planned](ROADMAP.md#not-planned).
 
-Then open http://localhost:1420. `demo/run.sh stop` ends it.
-
-## Check it
+Before a pull request:
 
 ```bash
 npm run typecheck
@@ -31,18 +23,15 @@ cargo test -p selects-core
 ```
 
 ```bash
-npx playwright install chromium && npm run test:e2e
+npm run test:e2e
 ```
-
-On a Mac, `cargo test -p selects` also tests the Trash, clipboard and text recognition, and `scripts/mac-smoke.sh` launches a built app on a temporary library.
-
-## Before a pull request
 
 - Selects makes no network requests. Please keep it that way.
 - Don’t add a setting or a button that does nothing yet.
 - Anything that touches files needs a test, and an undo if possible.
 - Write interface text in plain sentences, in sentence case.
+- Update [FEATURES.md](FEATURES.md) when behavior changes.
 
 ## Releasing
 
-Set the version in `package.json` and the website, describe it in `CHANGELOG.md`, push, and run the Release workflow from the Actions tab. It builds both DMGs, checks them and publishes them with checksums.
+See [Publishing a release](MACOS_DISTRIBUTION.md#publishing-a-release).
