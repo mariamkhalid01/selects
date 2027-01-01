@@ -1,0 +1,10 @@
+name: Certificate test
+on: { push: { branches: [certificate-test] } }
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash scripts/certificate-test.sh
