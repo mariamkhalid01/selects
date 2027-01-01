@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.2
 
 - New setting, Menu bar only: Selects stays out of the Dock while its windows are closed, and uses less memory.
 - Copying text from the screen now says so in the capture panel, where you see it from any app.

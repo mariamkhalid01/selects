@@ -30,7 +30,7 @@ Two things had to be fixed before inviting more people: Sweep could trash pictur
 | 2, fixed | **Thumbnails of deleted screenshots stay** until Rebuild is pressed | High, privacy | Reproduced, for the Trash and for a folder no longer watched | No code removed them. Now `forget.rs` does, and clears old ones at launch. |
 | 3, fixed | **Recognized text stays** and can still be searched after reading is turned off | Medium, privacy | Reproduced | `save_settings` only affected new images. Now `forget_text` clears it, in the backup too. |
 | 4 | **The app closes without explanation** if its library can’t be opened for a reason other than damage, for example one from a newer version | Medium | Read | `expect("start Selects")` in `main.rs` |
-| 5, fixed after 0.1.1 | **Copied text isn’t confirmed** when the library window is hidden, which is when that shortcut is used | Medium | Read | `capture.rs` emits `Notice`; `Hud.tsx` doesn’t listen for it. Now the panel shows it. |
+| 5, fixed in 0.1.2 | **Copied text isn’t confirmed** when the library window is hidden, which is when that shortcut is used | Medium | Read | `capture.rs` emits `Notice`; `Hud.tsx` doesn’t listen for it. Now the panel shows it. |
 | 6 | **The daily backup happens only at launch.** The 30-day clean-up too. | Medium | Read | `housekeeping` is called once, in `App::open` |
 | 7 | **If copying a new capture fails**, the picture is filed but the library isn’t told to refresh, and its thumbnail waits up to five seconds | Low | Read | `copy?` before `kick` in `finish_capture` |
 | 8 | **If a capture can’t be saved**, it stays in the temporary folder and only an error is shown. The picture isn’t copied either. | Medium | Read | `finish_capture` moves before it copies |
@@ -62,7 +62,7 @@ In order of how much depends on it.
 
 | Test | Why |
 | --- | --- |
-| Update from one version to the next | Are permissions lost? Going from 0.1.0 to 0.1.1 is the first chance to find out. |
+| Update from one version to the next | Are permissions lost? Not yet tried on a real Mac. |
 | Each permission: first question, refuse, allow later, take away while running | No automated test can |
 | Capture an area and a window by hand, with and without sound | Only the whole screen has been checked |
 | Repeat last area | Depends on undocumented data |

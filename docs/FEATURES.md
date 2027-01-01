@@ -1,6 +1,6 @@
 # Features
 
-Every feature, 46 in all, one at a time. This describes `main`; the [changelog](../CHANGELOG.md) lists what isn’t in a published version yet. Anything not listed here doesn’t exist yet; ideas are in [ROADMAP.md](ROADMAP.md).
+Every feature, 46 in all, one at a time. This describes version 0.1.2. Anything not listed here doesn’t exist yet; ideas are in [ROADMAP.md](ROADMAP.md).
 
 Paths without a folder are in `crates/core/src/` for `commands.rs`, `scan.rs`, `watch.rs`, `indexer.rs`, `images.rs`, `query.rs`, `ops.rs`, `undo.rs`, `forget.rs` and `db.rs`; in `src-tauri/src/` for `capture.rs`, `native.rs`, `menu.rs`, `shortcuts.rs`, `windows.rs` and `main.rs`; and in `src/` for TypeScript.
 

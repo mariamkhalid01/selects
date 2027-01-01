@@ -1,6 +1,6 @@
 # Security and privacy
 
-What Selects can see, what it keeps, and how sure we are. Written from the source of version 0.1.1. The short version for users is [PRIVACY.md](PRIVACY.md).
+What Selects can see, what it keeps, and how sure we are. Written from the source of version 0.1.2. The short version for users is [PRIVACY.md](PRIVACY.md).
 
 ## In short
 

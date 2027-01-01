@@ -4,7 +4,7 @@ What Selects could become. **Nothing here exists yet unless it says so, and noth
 
 ## Where things stand
 
-**Version 0.1.1 can** capture areas, windows and screens, and copy each one at once; pick up Apple’s own screenshots; paste several in order; search the text inside images; organize with tags, collections and smart collections; clear the Inbox with Sweep and time limits; and undo most of it.
+**Version 0.1.2 can** capture areas, windows and screens, and copy each one at once; pick up Apple’s own screenshots; paste several in order; search the text inside images; organize with tags, collections and smart collections; clear the Inbox with Sweep and time limits; and undo most of it.
 
 **What holds it back:**
 
