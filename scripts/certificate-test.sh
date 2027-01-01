@@ -15,6 +15,10 @@ for n in ours theirs; do
   openssl x509 -in $n.crt -noout -fingerprint -sha1 | sed 's/.*=//; s/://g' > $n.sha
 done
 security set-key-partition-list -S apple-tool:,apple: -s -k x "$KC" > /dev/null
+security find-identity -p codesigning "$KC"; security list-keychains -d user
+# codesign only accepts a self-made certificate that the signing Mac trusts. People's Macs don't need this.
+for n in ours theirs; do sudo security add-trusted-cert -d -r trustRoot -p codeSign -k /Library/Keychains/System.keychain $n.crt; done
+security find-identity -v -p codesigning "$KC"
 # The two published versions.
 for v in 0.1.1 0.1.2; do
   curl -sSLo $v.dmg "https://github.com/mariamkhalid01/selects/releases/download/v$v/Selects-Apple-silicon.dmg"
@@ -32,10 +36,13 @@ for v in 0.1.1 0.1.2; do
   printf '<?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>%s</string><key>CFBundleExecutable</key><string>probe</string><key>CFBundlePackageType</key><string>APPL</string><key>CFBundleShortVersionString</key><string>%s</string></dict></plist>' $ID $v > $A/Contents/Info.plist
 done
 make() { # name, version, identity
-  mkdir -p $1; for a in Selects Probe; do ditto src/$2/$a.app $1/$a.app; codesign --force --options runtime -s "$3" $1/$a.app 2>&1 | grep -v replacing; codesign --verify --deep --strict $1/$a.app || echo "WRONG signature $1 $a"; done
+  mkdir -p $1; for a in Selects Probe; do ditto src/$2/$a.app $1/$a.app; codesign --force --options runtime -s "$3" $1/$a.app 2>&1 | grep -v replacing; codesign --verify --deep --strict $1/$a.app || exit 1
+    [ "$3" = - ] || codesign -dvv $1/$a.app 2>&1 | grep -q "Authority=Selects test" || { echo "WRONG $1 $a isn't signed with the certificate"; exit 1; }; done
 }
 make today-1 0.1.1 -; make today-2 0.1.2 -
 make cert-1 0.1.1 "$(cat ours.sha)"; make cert-2 0.1.2 "$(cat ours.sha)"; make other-2 0.1.2 "$(cat theirs.sha)"
+for n in ours theirs; do sudo security remove-trusted-cert -d $n.crt; sudo security delete-certificate -Z "$(cat $n.sha)" /Library/Keychains/System.keychain; done
+security delete-keychain "$KC"; security find-identity -v -p codesigning
 req() { codesign -d -r- "$1" 2>/dev/null | sed -n 's/.*designated => //p'; }
 echo "== identity of Selects.app"; for n in today-1 today-2 cert-1 cert-2 other-2; do echo "$n: $(req $n/Selects.app)"; done
 # What allowing Selects in System Settings stores: the identifier and the identity of that build.
@@ -63,4 +70,3 @@ allow cert-1/Probe.app;        echo "certificate, allowed 0.1.1, runs 0.1.1: pro
 allow today-1/Selects.app;     echo "today, allowed 0.1.1: Selects 0.1.1 $(capture today-1)"; echo "today, allowed 0.1.1: Selects 0.1.2 $(capture today-2)"
 allow cert-1/Selects.app;      echo "certificate, allowed 0.1.1: Selects 0.1.1 $(capture cert-1)"; echo "certificate, allowed 0.1.1: Selects 0.1.2 $(capture cert-2)"; echo "somebody else's certificate: Selects 0.1.2 $(capture other-2)"
 echo "== first launch"; for n in today-2 cert-2; do echo "$n: $(spctl -a -vv -t exec $n/Selects.app 2>&1 | tr '\n' ' ')"; done
-security delete-keychain "$KC"
